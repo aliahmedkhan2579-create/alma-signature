@@ -1,0 +1,31 @@
+import React, { useEffect } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import AnnouncementBar from './AnnouncementBar';
+import Navbar from './Navbar';
+import CartDrawer from './CartDrawer';
+import Footer from './Footer';
+import LuxuryLoader from './LuxuryLoader';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export default function CustomerLayout() {
+  return (
+    <div className="min-h-screen flex flex-col bg-luxury-black text-luxury-text antialiased selection:bg-luxury-gold selection:text-luxury-black">
+      <LuxuryLoader />
+      <ScrollToTop />
+      <AnnouncementBar />
+      <Navbar />
+      <CartDrawer />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  );
+}

@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Production build outputs
+dist/
+*/dist/
+
+# Environment variables & secrets (CONFIDENTIAL)
+.env
+.env.*
+*.env
+*.env.local
+backend/.env.local
+
+# Database backups containing sensitive client/order data
+*.sql.gz
+*.sql.bak
+*.dump
+backup/
+backups/
+
+# System and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Logs and runtime data
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Archives
+*.zip
+*.tar.gz
+*.rar

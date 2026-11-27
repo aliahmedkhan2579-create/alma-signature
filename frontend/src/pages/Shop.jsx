@@ -1,0 +1,210 @@
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { ProductCard } from '../components/ProductCard';
+import { api } from '../services/api';
+import { FiFilter, FiSearch } from 'react-icons/fi';
+import masterLogo from '../assets/alma-master-logo-tight.png';
+
+const CATEGORIES = [
+  { slug: 'all', label: 'All Fragrances' },
+  { slug: 'premium', label: 'Premium' },
+  { slug: 'classic', label: 'Classic' },
+  { slug: 'men', label: 'Men' },
+  { slug: 'women', label: 'Women' },
+  { slug: 'unisex', label: 'Unisex' }
+];
+
+export const Shop = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCategory = searchParams.get('category') || 'all';
+  const initialSearch = searchParams.get('search') || '';
+  const initialSort = searchParams.get('sort') || '';
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [sortOption, setSortOption] = useState(initialSort);
+
+  useEffect(() => {
+    setActiveCategory(searchParams.get('category') || 'all');
+    setSearchQuery(searchParams.get('search') || '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const res = await api.getProducts({
+          category: activeCategory,
+          search: searchQuery,
+          sort: sortOption
+        });
+        if (res.success && res.data) {
+          setProducts(res.data);
+        }
+      } catch (err) {
+        console.error('Error fetching catalog', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProducts();
+  }, [activeCategory, searchQuery, sortOption]);
+
+  const handleCategoryChange = (slug) => {
+    setActiveCategory(slug);
+    const newParams = new URLSearchParams(searchParams);
+    if (slug === 'all') {
+      newParams.delete('category');
+    } else {
+      newParams.set('category', slug);
+    }
+    setSearchParams(newParams);
+  };
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const newParams = new URLSearchParams(searchParams);
+    if (searchQuery.trim()) {
+      newParams.set('search', searchQuery.trim());
+    } else {
+      newParams.delete('search');
+    }
+    setSearchParams(newParams);
+  };
+
+  return (
+    <div className="page-wrapper site-container">
+      {/* Header Banner */}
+      <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
+        <div className="flex justify-center mb-3">
+          <img
+            src={masterLogo}
+            alt="Alma Signature — Crafted with 100% Pure Imported Perfume Oils"
+            className="w-[120px] max-w-[130px] h-auto mx-auto object-contain filter drop-shadow-[0_2px_10px_rgba(212,175,55,0.35)]"
+          />
+        </div>
+        <span className="badge-gold" style={{ marginBottom: '0.6rem', display: 'inline-block' }}>Artisan Catalog</span>
+        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>
+          Explore The <span className="text-gradient">Fragrance Collection</span>
+        </h1>
+        <p style={{ color: 'var(--color-text-muted)', maxWidth: '650px', margin: '0 auto', fontSize: '0.95rem' }}>
+          Crafted with 100% Pure Imported Perfume Oils. Discover your personal signature scent in high-potency Extrait de Parfum.
+        </p>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div style={{
+        backgroundColor: '#141414',
+        border: '1px solid var(--color-border)',
+        borderRadius: 'var(--radius-sm)',
+        padding: '1.25rem',
+        marginBottom: '2.5rem',
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '1rem'
+      }}>
+        {/* Category Filter Pills */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.slug}
+              onClick={() => handleCategoryChange(cat.slug)}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 'var(--radius-pill)',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                backgroundColor: activeCategory === cat.slug ? 'var(--color-gold)' : '#1e1e1e',
+                color: activeCategory === cat.slug ? '#000000' : 'var(--color-text-secondary)',
+                border: activeCategory === cat.slug ? '1px solid var(--color-gold)' : '1px solid #2d2d2d'
+              }}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Sort and Search Controls */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <form onSubmit={handleSearchSubmit} style={{ display: 'flex', alignItems: 'center' }}>
+            <input
+              type="text"
+              placeholder="Filter by note or name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              style={{ padding: '8px 12px', fontSize: '0.85rem', width: '180px' }}
+            />
+          </form>
+
+          <select
+            value={sortOption}
+            onChange={(e) => setSortOption(e.target.value)}
+            style={{ padding: '8px 12px', fontSize: '0.85rem' }}
+          >
+            <option value="">Default Order</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="name_asc">Name: A to Z</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Results Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', fontSize: '0.88rem', color: 'var(--color-text-muted)' }}>
+        <span>Showing <strong>{products.length}</strong> perfume creations</span>
+        {activeCategory !== 'all' && (
+          <span>Filtered by: <strong style={{ color: 'var(--color-gold)', textTransform: 'capitalize' }}>{activeCategory}</strong></span>
+        )}
+      </div>
+
+      {/* Products Grid */}
+      {loading ? (
+        <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--color-text-muted)' }}>
+          Loading fragrances...
+        </div>
+      ) : products.length === 0 ? (
+        <div style={{
+          textAlign: 'center',
+          padding: '4rem 1rem',
+          backgroundColor: '#121212',
+          borderRadius: 'var(--radius-sm)',
+          border: '1px solid var(--color-border)'
+        }}>
+          <h3 style={{ marginBottom: '0.5rem', color: '#fff' }}>No fragrances matched your criteria</h3>
+          <p style={{ color: 'var(--color-text-muted)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+            Try resetting your search query or selecting another fragrance tier.
+          </p>
+          <button
+            onClick={() => {
+              setActiveCategory('all');
+              setSearchQuery('');
+              setSearchParams({});
+            }}
+            className="btn-gold"
+          >
+            Reset Filters
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
+          gap: '2rem'
+        }}>
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+export default Shop;
