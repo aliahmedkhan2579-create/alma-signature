@@ -197,7 +197,7 @@ class Product {
             $fields[] = "`price` = :price";
         }
         
-        if (isset($data['stock_quantity'])) {
+        if (isset($data['stock_quantity']) && !array_key_exists('stock_status', $data)) {
             $stock = (int)$data['stock_quantity'];
             $status = $stock > 0 ? 'instock' : 'outofstock';
             $fields[] = "`stock_status` = :stock_status";

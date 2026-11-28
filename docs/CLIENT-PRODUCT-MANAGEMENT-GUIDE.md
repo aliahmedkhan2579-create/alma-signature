@@ -1,216 +1,177 @@
 # Alma Signature — Client Product Management Guide
 **Beginner-Friendly Administrator Manual for Managing Luxury Fragrances**
 
-- **Storefront URL**: `http://127.0.0.1:5173/`
-- **Management Console**: `http://127.0.0.1:5173/admin/login`
-- **Target Audience**: Store owners, inventory managers, and non-technical boutique staff
-- **Platform Architecture**: Custom React 18 + Vite (Tailwind CSS v4) | Custom PHP REST API | MySQL 8.4
+- **Live Storefront (Vercel)**: `https://alma-signature-luxury.vercel.app`
+- **Demo Storefront (Netlify)**: `https://alma-signature-demo.netlify.app`
+- **Local Boutique Development**: `http://127.0.0.1:5173/`
+- **Management Console Route**: `/admin/products`
+- **Target Audience**: Store owners, inventory managers, and boutique staff (no coding required)
+- **Architecture**: React 18 + Vite (Tailwind CSS v4) | Custom PHP REST API (PDO) | MySQL 8.4
 
 ---
 
 ## 🧭 Executive Overview
 
-The Alma Signature Management Console was engineered with simplicity similar to modern WordPress or Shopify stores. You do not need to write code, edit database tables, or hire a web developer to manage your fragrance catalog.
+The Alma Signature Catalog Management system was built specifically so that anyone can manage the boutique catalog without technical skills, terminal commands, or database manipulation. 
 
-From your administrative dashboard, you can:
-- Introduce new perfume creations to your online boutique.
-- Update regular prices and launch promotional sale discounts.
-- Adjust inventory stock counts whenever new bottles are bottled.
-- Fine-tune olfactory notes (Top, Heart, and Base notes).
-- Assign creations to the **Premium Collection** or **Classic Collection**.
-- Remove retired perfumes with immediate storefront updates.
+From your browser, you can:
+- **Introduce new perfumes** with high-resolution photography, olfactory notes, and pricing.
+- **Update prices** in Pakistani Rupees (PKR) and launch promotional sale discounts.
+- **Upload and preview new flacon photos** (JPG, PNG, WebP up to 5MB) or pick from authentic atelier master bottles.
+- **Assign collections** (Premium, Classic, Men, Women, Unisex).
+- **Control inventory counts** and toggle availability with one click (**In Stock** vs. **Mark Out of Stock**).
+- **Search and filter** through your entire fragrance collection instantly.
+- **Safely delete** retired items with confirmation prompts that safeguard customer order history.
 
 ---
 
-## 1. Product Management Capabilities Audit
+## 1. Catalog Management Capabilities
 
-Every product management feature was audited directly within the live backend code (`Product.php`), frontend components (`AdminProducts.jsx`), and MySQL database schema:
-
-| Feature / Action | Supported? | How It Works in Alma Signature | Notes for Store Manager |
+| Capability | Status | How It Works | Client Benefit |
 | :--- | :---: | :--- | :--- |
-| **Add a New Product** | **YES** | Click `+ Add New Fragrance` button, complete form, and click `Publish Fragrance`. | Automatically generates SEO URL slug and publishes to storefront in real time. |
-| **Edit Existing Product** | **YES** | Click the gold `Edit` button on any fragrance row in the Catalog Management table. | Pre-fills all existing data into the modal for one-click editing. |
-| **Change Name & Description** | **YES** | Edit `Fragrance Name`, `Short Subtitle`, or `Full Artisanal Description` in the modal. | Short subtitle appears on catalog cards; full description appears on product details page. |
-| **Change Product Price** | **YES** | Edit `Regular Price (PKR)` or enter an optional discounted `Sale Price (PKR)`. | If Sale Price is entered, the storefront automatically displays a red "Special Offer" tag. |
-| **Upload / Replace Images** | **PARTIAL** | Select from authentic flacon image assets via the visual image dropdown with live preview. | Direct desktop file upload is not yet built; you choose from authentic flacon assets on server. |
-| **Select Category** | **YES** | Choose from the `Fragrance Collection / Category` dropdown (`Premium`, `Classic`, `Men`, `Women`, `Unisex`). | Relates products to collection pages (`/collection/premium`, `/collection/classic`, `/shop`). |
-| **Update Stock / Availability** | **YES** | Set `Stock Quantity` integer (e.g. `50`). | Automatically marks bottle as `instock` (>0) or `outofstock` (0). Displays color-coded badges. |
-| **Remove a Product** | **YES** | Click `Delete` button on fragrance row and confirm prompt. | Immediately removes bottle from storefront and catalog. |
-| **Restore a Deleted Product** | **NO** | Not supported (Permanent Delete). | Deletion is irreversible. Keep a note of details before deleting, or set Stock to `0` instead. |
+| **Add New Fragrance** | **READY** | Click `+ Add New Fragrance`, fill the 4-step tabbed form, and click `Publish Fragrance`. | Instant catalog publication with automated URL slug creation. |
+| **Search Catalog** | **READY** | Type in the search box to find fragrances by title, notes, SKU, or slug. | Instant client-side filtering with one-click reset (`✕`). |
+| **Filter by Collection** | **READY** | Click collection pills: *All Fragrances*, *Premium*, *Classic*, *Men*, *Women*, *Unisex*. | View exactly which fragrances belong to each luxury line. |
+| **Filter by Inventory** | **READY** | Select *In Stock Only*, *Low Stock (≤ 5 units)*, or *Out of Stock*. | Never lose track of warehouse and bottling levels. |
+| **Edit Fragrance** | **READY** | Click `Edit` on any product row or mobile card. | Pre-fills all existing data into the modal for seamless updates. |
+| **Update Prices** | **READY** | Update `Regular Price (PKR)` or set a promotional `Sale Price (PKR)`. | Shows strikethrough discount and savings badge on storefront. |
+| **Upload Custom Photo** | **READY** | Drag and drop or browse for an image file (.jpg, .png, .webp up to 5MB). | Server securely saves photo in `/uploads/` and links it to the product. |
+| **Select Master Flacon** | **READY** | Select any of the 9 master photoshoot bottles with live preview. | Reuse high-end professional photography whenever needed. |
+| **Quick Stock Toggle** | **READY** | Click `Mark Out of Stock` or `Mark In Stock` directly in the table. | 1-click availability update without opening the full edit form. |
+| **Featured Signature** | **READY** | Check `Featured Signature: Highlight on Homepage`. | Displays the fragrance with a gold star badge and homepage showcase. |
+| **Safe Deletion** | **READY** | Click `Delete` to open a dedicated modal with fragrance summary. | Eliminates accidental clicks; preserves historical customer orders. |
+| **Mobile Responsiveness** | **READY** | View catalog on smartphones or tablets (< 768px). | Switches to touch-friendly cards for management on the go. |
 
 ---
 
-## 2. Step-by-Step Client Guide
+## 2. Step-by-Step Client Instructions
 
-### A. How to Log In & Log Out
-
-#### 1. Navigating to the Login Screen
-1. Open your web browser (Google Chrome, Microsoft Edge, Safari, or Firefox).
-2. Go to: `http://127.0.0.1:5173/admin/login` (or click **Patron Account** from the header and navigate to Admin Access).
-3. You will see the black-and-gold **Administrative Console** portal.
-
-#### 2. Signing In
-1. Enter your **Administrative Email Address** (provided securely by your system administrator).
-2. Enter your **Administrative Password**.
-3. Click the gold button: **Enter Management Console**.
-4. You will be logged in and redirected to the Executive Overview dashboard.
-
-#### 3. Logging Out
-1. In the left-hand navigation sidebar, look at the very bottom.
-2. Click **Logout**.
-3. Your secure session token is cleared and you are returned to the public boutique homepage.
+### A. How to Log In & Access Products
+1. Open your browser and navigate to:
+   - **Local Development**: `http://127.0.0.1:5173/admin/login`
+   - **Live Production**: `https://alma-signature-luxury.vercel.app/admin/login`
+2. Enter your authorized administrator credentials:
+   - **Email**: `admin@almasignature.com`
+   - **Password**: *(Use your rotated strong administrator passkey)*
+3. Click **Enter Management Console**.
+4. In the left navigation menu, click **✨ Products** (or navigate to `/admin/products`).
 
 ---
 
-### B. How to Add a New Fragrance
+### B. Overview of the Catalog Management Dashboard
 
 ![Catalog Management Dashboard](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/screenshots/admin-catalog-management.png)
 
-1. **Open Catalog Management**:
-   - In the left administrative sidebar, click **✨ Products** (or navigate to `/admin/products`).
-   - You will see the **Catalog Management** table showing all existing creations.
-2. **Open the Creation Form**:
-   - In the top-right corner, click the gold button: `+ Add New Fragrance`.
-   - The **Add New Fragrance** modal will appear on screen.
+The dashboard provides everything at a glance:
+1. **Summary Metrics**: View total active perfumes, units in stock, low-stock warnings (≤ 5 units), and sold-out items.
+2. **Search Bar**: Search by perfume title, aromatic notes (e.g. *saffron, bergamot, oud*), or SKU.
+3. **Collection Filter Pills**: Easily switch between *All Fragrances (9)*, *Premium (5)*, *Classic (4)*, *Men (3)*, *Women (3)*, and *Unisex (3)*.
+4. **Desktop Table & Mobile Cards**: Displays fragrance thumbnail, SKU, collection badges, regular and sale pricing, stock badges, and action buttons.
+
+---
+
+### C. How to Add a New Fragrance
 
 ![Add New Fragrance Modal](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/screenshots/admin-add-product-modal.png)
 
-3. **Complete the Required Fields**:
-   - **Fragrance Name \***: Enter the official product title (e.g., `Velvet Amber Extrait`).
-   - **URL Slug \***: Automatically fills as you type your name (e.g., `velvet-amber-extrait-de-parfum`). This forms your website link.
-   - **SKU**: Stock Keeping Unit code for atelier tracking (e.g., `ALMA-VAM-50`).
-   - **Regular Price (PKR) \***: The official retail price in Pakistani Rupees (e.g., `9500`). Enter numbers only without commas.
-   - **Sale Price (PKR)**: Optional promotional price (e.g., `8500`). Leave blank if the item is not on sale.
-   - **Stock Quantity \***: Number of boxed bottles available in your atelier (e.g., `50`).
-   - **Product Flacon Image**: Select the matching bottle photography from the dropdown list. The preview square on the right will instantly show the authentic bottle image.
-   - **Fragrance Collection / Category \***: Select **Premium Collection** or **Classic Collection**.
-   - **Olfactory Notes Pyramid**:
-     - *Top Notes*: Opening scents (e.g., `Calabrian Bergamot, Saffron`).
-     - *Heart Notes*: Core bouquet (e.g., `Damascus Rose, Smoked Amber`).
-     - *Base Notes*: Long-lasting fixatives (e.g., `25-Year Aged Cambodian Oud, White Musk`).
-   - **Short Subtitle**: One punchy sentence displayed on catalog cards.
-   - **Full Artisanal Description**: Storytelling paragraph describing inspiration, ingredients, and projection.
-4. **Publish**:
-   - Click the gold button: **Publish Fragrance**.
-   - A green banner will confirm: `New fragrance "<Name>" created successfully.`
-5. **Verify on Website**:
-   - Visit `http://127.0.0.1:5173/shop` in your browser.
-   - Your new perfume will appear in the boutique catalog with its photograph, pricing, and notes!
+1. Click the gold button: `+ Add New Fragrance` in the top right.
+2. The **New Vault Addition** modal opens with 4 guided tabs:
+
+#### Tab 1: Fragrance Details
+- **Fragrance Name \***: Enter the official title (e.g. `Imperial Saffron Oud`).
+- **URL Slug \***: Auto-generates as you type (e.g. `imperial-saffron-oud-extrait`).
+- **Primary Collection \***: Select from dropdown (*Premium Collection*, *Classic Collection*, *Men*, *Women*, or *Unisex*).
+- **Concentration**: Default is `Extrait de Parfum`.
+- **Volume**: Default is `50ml / 1.7 fl oz`.
+- **SKU Reference**: Optional atelier inventory code (e.g. `ALMA-ISO-50`).
+- **Featured Signature**: Check this box if you want this bottle spotlighted on the homepage.
+- Click **Next Step →**.
+
+#### Tab 2: Pricing & Stock
+- **Regular Price (PKR) \***: Full retail price in Pakistani Rupees (e.g. `9500`). Numbers only.
+- **Sale / Promotional Price (PKR)**: Optional promotional price (e.g. `8500`). Must be less than regular price.
+- **Stock Quantity \***: Current bottled inventory (e.g. `50`).
+- **Catalog Availability Status**: Choose `In Stock` or `Out of Stock`.
+- Click **Next Step →**.
+
+#### Tab 3: Flacon Photography & Image Upload
+
+![Master Flacons Picker](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/screenshots/admin-flacon-presets.png)
+
+You have two simple options:
+- **Option 1 (Select From Master Flacons)**: Click any of the 9 master photoshoot bottles (*Executive, Royal Vale, Mauve, Blue Secrets, Senorita, Millionaire, Extreme Black, Dream Night, Casaroma*). The live preview updates instantly.
+
+![Upload Custom Photo](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/screenshots/admin-flacon-upload.png)
+
+- **Option 2 (Upload New Custom Photo)**: Click **Upload New Custom Photo**, then drag and drop or browse for your image file.
+  - Allowed formats: `JPG`, `PNG`, `WebP`.
+  - Maximum size: `5MB`.
+  - The photo is verified, securely uploaded to the boutique server, and previewed in the card below.
+- Click **Next Step →**.
+
+#### Tab 4: Olfactory Pyramid & Story
+- **Top Notes**: Opening scents (e.g. `Calabrian Bergamot, Rare Saffron, Cardamom`).
+- **Heart Notes**: Core bouquet (e.g. `Bulgarian Rose, Smoked Amber`).
+- **Base Notes**: Long-lasting sillage (e.g. `Cambodian Oud, White Musk`).
+- **Short Subtitle**: One punchy sentence displayed on catalog cards.
+- **Full Artisanal Story**: Detailed story for the product detail page.
+
+3. Click **Publish Fragrance**.
+4. A floating gold notification will confirm publication, and your new fragrance appears immediately in your store!
 
 ---
 
-### C. How to Edit an Existing Fragrance
-
-![Edit Fragrance Modal](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/screenshots/admin-edit-product-modal.png)
-
-1. In the sidebar, click **✨ Products**.
-2. Locate the fragrance in the table.
-3. In the right-most column under **Actions**, click the **Edit** button.
-4. The edit modal opens with all current details pre-filled.
-5. **Make your changes**:
-   - *To change price*: Type the new regular or sale price.
-   - *To adjust inventory*: Update the stock quantity.
-   - *To change bottle photo*: Select a different flacon from the dropdown.
-   - *To update accords*: Adjust the Top, Heart, or Base notes.
-6. Click **Save Changes**.
-7. The table updates immediately, and changes reflect live on the website without page refresh.
+### D. How to Edit an Existing Fragrance
+1. In the Catalog Management table, click **Edit** on the fragrance row.
+2. The modal opens pre-filled with all current details.
+3. Switch between tabs to update prices, replace the image, update stock numbers, or tweak fragrance notes.
+4. Click **Save Changes**.
+5. The catalog table and public storefront update instantly.
 
 ---
 
-### D. How to Remove a Fragrance
-
-1. Navigate to **✨ Products**.
-2. Find the perfume you want to delete.
-3. Click the red **Delete** button.
-4. A browser security prompt will appear asking:
-   > *"Are you certain you wish to permanently delete '<Name>'? Warning: This action is permanent and cannot be undone."*
-5. Click **OK** to confirm (or **Cancel** if you clicked by mistake).
-6. A confirmation banner appears: `Fragrance "<Name>" permanently removed.`
-
-#### ⚠️ Critical Information on Deletion:
-- **Deletion is Permanent**: The system currently performs a permanent database deletion. The perfume cannot be restored from a trash folder.
-- **Alternative (Recommended)**: If a perfume is temporarily out of season or awaiting oil imports, **do NOT delete it**. Instead, click **Edit**, set **Stock Quantity to 0**, and save. The website will keep your SEO ranking and display the item as sold out.
-- **What Happens to Existing Customer Orders?**: If an older customer order contained this perfume, **the order record is NOT deleted**. The customer's order history still displays the fragrance title, purchase price, and order date intact because the database saves historical invoice snapshots.
+### E. Quick Stock Availability Toggle (1-Click)
+If a fragrance runs out of stock temporarily:
+1. In the **Stock & Availability** column of the table, locate the fragrance.
+2. Click **Mark Out of Stock**.
+3. The badge turns red (`Sold Out`), customer checkout is blocked, and the item displays as sold out on the storefront.
+4. When bottles are restocked, click **Mark In Stock** to re-enable orders immediately!
 
 ---
 
-## 3. Live Testing & Verification Report
+### F. How to Safely Delete a Fragrance
+1. Click the red **Delete** button next to the fragrance you wish to remove.
+2. A dedicated safety modal appears showing the product image, title, SKU, and price.
+3. Review the warning:
+   > *"Are you certain you wish to permanently delete [Fragrance Name] from your active boutique catalog? Existing customer order history and accounting records will not be deleted."*
+4. Click **Yes, Delete Fragrance** to confirm.
+5. The fragrance is removed from the catalog.
 
-A full end-to-end lifecycle test was conducted using a temporary test product (`QA Velvet Noir Test Flacon`):
-
-| Test Stage | Action Taken | Result Observed | Verification Status |
-| :--- | :--- | :--- | :---: |
-| **1. Create** | Added `QA Velvet Noir Test Flacon`, Rs. 4,500 / Rs. 3,800, Stock: 20, Image: `executive.jpg`, Category: `Premium`. | Green success banner appeared. Row appeared in catalog table. | **PASS** |
-| **2. Edit** | Updated regular price to Rs. 4,800, sale price to Rs. 4,200, and changed image to `royal-vale.jpg`. | Table refreshed instantly with Rs. 4,800 / Rs. 4,200 and cylindrical gold flacon thumbnail. | **PASS** |
-| **3. Storefront Check** | Visited public store at `http://127.0.0.1:5173/shop`. | Test flacon appeared with updated prices and image. | **PASS** |
-| **4. Delete** | Clicked `Delete` on test product and confirmed dialog. | Test product deleted. Green banner confirmed removal. Exactly 9 authentic creations remain. | **PASS** |
-| **5. Order Integrity** | Checked orders table in database. | Zero customer records, orders, or production products were altered. | **PASS** |
-
----
-
-## 4. Identified Missing Features & Recommended Improvements
-
-During our technical audit of the dashboard, four areas were identified that can be improved for non-technical clients:
-
-### 1. Direct Desktop Image File Upload
-- **Current State**: The client selects from pre-existing image assets on the server via a dropdown (`executive.jpg`, `casaroma.jpg`, etc.).
-- **Why It Matters**: If the client photographs a brand-new perfume bottle, they currently cannot click "Upload from Computer" directly in the browser; an image file must first be copied into the server's `uploads/` folder.
-- **Recommended Solution**: Add a standard HTML5 `<input type="file" accept="image/*">` in the modal that automatically uploads new `.jpg` or `.webp` files to `/uploads/` and generates responsive thumbnails.
-
-### 2. Soft-Delete / Trash Can ("Archive" Feature)
-- **Current State**: Clicking `Delete` permanently removes the row from MySQL (`DELETE FROM products WHERE id = :id`).
-- **Why It Matters**: If a non-technical staff member accidentally confirms deletion, the product and its descriptions cannot be restored without re-typing everything or restoring a database backup.
-- **Recommended Solution**: Add a `deleted_at` timestamp column to the `products` table so deleted items move to an "Archived / Trash" tab where they can be restored with one click.
-
-### 3. Quick Stock Toggle Switch
-- **Current State**: Changing availability requires opening the edit modal and typing a number (`0` or `50`).
-- **Why It Matters**: In busy retail operations, staff need to quickly mark a bottle "Out of Stock" with a single click.
-- **Recommended Solution**: Add a 1-click toggle pill in the table column to switch between `In Stock` and `Sold Out` instantly.
-
-### 4. Mobile Screen Modal Centering
-- **Current State**: On very narrow mobile screens (under 640px), the modal uses `items-center` which can push the top inputs slightly above the screen fold.
-- **Why It Matters**: If managing products from a smartphone, staff must scroll inside the modal container.
-- **Recommended Solution**: Update modal CSS to `items-start md:items-center` so mobile viewports always display from the top of the form downward.
+> [!NOTE]
+> **Customer Order Protection**: Deleting a perfume removes it from future catalog listings. It does **NOT** break or alter past customer order invoices or receipt records, which preserve their original purchase snapshot.
 
 ---
 
-## 5. Common Mistakes & Solutions
+## 3. Important Hosting & Architecture Clarification
 
-| Common Mistake | What Happens | Simple Solution |
+### How Alma Signature is Deployed:
+1. **Frontend (Vercel & Netlify)**:
+   - Live Vercel URL: `https://alma-signature-luxury.vercel.app`
+   - Netlify Demo URL: `https://alma-signature-demo.netlify.app`
+   - These platforms host the modern React 18 user interface.
+2. **Backend & MySQL Database (Local & cPanel)**:
+   - The dynamic REST API (`/api/*`) runs on PHP with a MySQL database.
+   - When running on `localhost`, Vite connects directly to the local PHP backend on port `8000`.
+   - **For Live Domain Dynamic Functionality**: The complete backend is packaged in `alma-signature-backend.zip` with clean database dump `database/alma-signature-custom-clean.sql`. Once uploaded to your cPanel hosting account, all dynamic logins, customer checkout, orders, and product modifications will operate seamlessly on your live public domain.
+
+---
+
+## 4. Troubleshooting & Best Practices
+
+| Issue | Cause | Solution |
 | :--- | :--- | :--- |
-| **Entering "Rs." in Price Field** | Form shows an error or prevents typing. | Enter numbers only (e.g. `9500`, not `Rs. 9500`). The website automatically adds "Rs." and commas. |
-| **Leaving Fragrance Name Empty** | Browser shows "Please fill in this field". | Every perfume must have a title before publishing. |
-| **Sale Price Greater than Regular Price** | Item shows illogical discount tag. | Ensure Sale Price is lower than Regular Price (e.g., Regular: `10500`, Sale: `9500`). |
-| **Deleting Instead of Marking Out of Stock** | Permanent loss of product description and accords. | Set **Stock Quantity to 0** instead of clicking Delete. |
-| **Forgetting to Select a Category** | Product won't appear on `/collection/premium` or `/collection/classic`. | Always pick **Premium Collection** or **Classic Collection** from the dropdown. |
-
----
-
-## 6. Pre-Publishing Checklist for the Client
-
-Before clicking **Publish Fragrance**, review this 30-second checklist:
-
-- [ ] **Fragrance Name** is capitalized and spelled correctly.
-- [ ] **Regular Price** is set in whole numbers (e.g. `9500`).
-- [ ] **Sale Price** is left blank unless offering an active discount.
-- [ ] **Stock Quantity** reflects actual physical atelier inventory.
-- [ ] **Flacon Image** is selected and verified in the live preview thumbnail.
-- [ ] **Collection** is assigned to either Premium or Classic.
-- [ ] **Top, Heart, and Base notes** are listed for customer guidance.
-- [ ] **Short Subtitle** is concise (1–2 sentences).
-- [ ] **Full Description** provides luxury brand storytelling.
-
----
-
-## 7. Usability Verdict: Is It Easy for a Non-Technical Client?
-
-### **Verdict: YES — Highly Usable, Clear, and Safe**
-
-The Alma Signature Catalog Management system provides a clean, focused, and intuitive interface:
-1. **Zero Coding Required**: All operations use clean web forms with dropdowns and buttons.
-2. **Visual Image Selector**: Staff can see the bottle photo preview in real time before saving.
-3. **Automatic URL Slugs**: Staff do not need to understand web URLs; the system automatically creates clean web addresses from fragrance names.
-4. **Immediate Storefront Sync**: Changes save directly to the MySQL database and appear on the public storefront within 1 second.
-5. **Sensible Safety Guard**: Delete actions require explicit browser confirmation to prevent accidental clicks.
-
-With this guide, any boutique staff member or business owner can comfortably manage the perfume inventory without developer assistance.
+| **"Fragrance Name is required"** | Name input was left blank. | Enter the official fragrance title in Tab 1 before saving. |
+| **"Sale Price must be less than Regular Price"** | Sale price entered was higher than regular price. | Ensure sale price is a discount (e.g. Regular `9500`, Sale `8500`). |
+| **"File exceeds maximum allowed size of 5MB"** | Uploaded photograph is too large. | Resize or compress the image under 5MB using any image editor or online tool. |
+| **"Invalid image format"** | Uploaded file was not an image (e.g. PDF or DOC). | Only upload standard image formats (`JPG`, `PNG`, `WebP`). |
+| **Product doesn't show in Premium Collection** | Collection was set to Classic or Men only. | Open Edit modal, go to Tab 1, and ensure `Primary Collection` is set to `Premium Collection`. |

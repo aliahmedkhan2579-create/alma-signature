@@ -295,7 +295,9 @@ try {
     // Admin Product Management
     if ($uri === '/api/admin/products' && $requestMethod === 'GET') {
         requireAdmin();
-        $products = Product::all();
+        $category = $_GET['category'] ?? null;
+        $search = $_GET['search'] ?? null;
+        $products = Product::all($category, $search);
         jsonResponse(true, 'Products retrieved for admin', $products);
     }
 
@@ -315,6 +317,57 @@ try {
         requireAdmin();
         Product::delete((int)$m[1]);
         jsonResponse(true, "Product #{$m[1]} deleted successfully.");
+    }
+
+    // Admin Image Upload
+    if ($uri === '/api/admin/upload' && $requestMethod === 'POST') {
+        requireAdmin();
+
+        if (empty($_FILES['image']) || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+            $errorCode = $_FILES['image']['error'] ?? 'missing';
+            jsonResponse(false, 'No valid image file uploaded. Error code: ' . $errorCode, null, 400);
+        }
+
+        $file = $_FILES['image'];
+        $maxBytes = 5 * 1024 * 1024; // 5MB limit
+        if ($file['size'] > $maxBytes) {
+            jsonResponse(false, 'Uploaded image exceeds maximum allowable limit of 5MB.', null, 400);
+        }
+
+        // Validate image binary and MIME type safely using getimagesize
+        $imageInfo = @getimagesize($file['tmp_name']);
+        if (!$imageInfo) {
+            jsonResponse(false, 'The uploaded file is not a valid image.', null, 400);
+        }
+
+        $mime = $imageInfo['mime'] ?? '';
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (!array_key_exists($mime, $allowedMimes)) {
+            jsonResponse(false, 'Invalid image format (' . htmlspecialchars($mime) . '). Only JPG, PNG, and WebP are accepted.', null, 400);
+        }
+
+        $ext = $allowedMimes[$mime];
+        $uploadDir = __DIR__ . '/uploads';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $filename = 'perfume-' . bin2hex(random_bytes(8)) . '.' . $ext;
+        $targetPath = $uploadDir . '/' . $filename;
+
+        if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
+            jsonResponse(false, 'Failed to write uploaded image to disk.', null, 500);
+        }
+
+        jsonResponse(true, 'Image uploaded successfully.', [
+            'filename' => $filename,
+            'url' => '/uploads/' . $filename
+        ], 201);
     }
 
     // Admin Settings Management

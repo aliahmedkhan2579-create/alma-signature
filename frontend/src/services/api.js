@@ -169,10 +169,29 @@ export const api = {
     return this.verifyPayment(orderId, 'verified');
   },
 
-  async getAdminProducts() {
+  async getAdminProducts(params = {}) {
     const token = localStorage.getItem('alma_token');
-    const res = await fetch(`${API_BASE}/admin/products`, {
+    const query = new URLSearchParams();
+    if (params.category && params.category !== 'all') query.append('category', params.category);
+    if (params.search) query.append('search', params.search);
+    const queryString = query.toString() ? `?${query.toString()}` : '';
+    const res = await fetch(`${API_BASE}/admin/products${queryString}`, {
       headers: { 'Authorization': `Bearer ${token}` }
+    });
+    return res.json();
+  },
+
+  async uploadImage(file) {
+    const token = localStorage.getItem('alma_token');
+    const formData = new FormData();
+    formData.append('image', file);
+
+    const res = await fetch(`${API_BASE}/admin/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      },
+      body: formData
     });
     return res.json();
   },
