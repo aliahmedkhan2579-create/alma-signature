@@ -1,103 +1,74 @@
 # ALMA SIGNATURE — GITHUB & VERCEL DEPLOYMENT REPORT
 
-**Document Version:** 1.0.0  
+**Document Version:** 2.0.0 (Final Production Verification)  
 **Project:** Alma Signature Luxury Fragrance Boutique  
-**Branch:** `main` (Production Branch)  
-**Latest Git Commit:** `86f4f29` (`feat: add root vercel.json for monorepo frontend detection and SPA rewrites`)  
+**GitHub Repository:** [https://github.com/aliahmedkhan2579-create/alma-signature.git](https://github.com/aliahmedkhan2579-create/alma-signature.git)  
+**Production Branch:** `main`  
+**Latest Pushed Commit:** `5477eb5` (`fix: remove cleanUrls from frontend/vercel.json for standard SPA rewrite handling`)  
+**Live Vercel Production URL:** [https://alma-signature-luxury.vercel.app](https://alma-signature-luxury.vercel.app)  
 **Existing Netlify URL:** [https://alma-signature-demo.netlify.app](https://alma-signature-demo.netlify.app) (Preserved & Active)  
+**Local Staging URL:** [http://127.0.0.1:5173](http://127.0.0.1:5173) (Preserved & Active)  
 
 ---
 
-## 1. GitHub Repository Preparation Status
+## 1. GitHub Connection & Push Verification
 
-The local Git repository has been audited, hardened, and finalized on the `main` production branch:
-
-* **Production Branch:** `main` (switched and verified).
-* **Tracked Project Files:**
-  - Frontend React 18 / Vite / Tailwind v4 source code ([frontend/src](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/frontend/src/))
-  - Backend PSR-compliant PHP REST API ([backend/app](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/backend/app/))
-  - Hardened Apache/cPanel rewrite rules ([backend/.htaccess](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/backend/.htaccess))
-  - Clean isolated database seed ([database/alma-signature-custom-clean.sql](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/database/alma-signature-custom-clean.sql))
-  - Dual Vercel configurations ([vercel.json](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/vercel.json) and [frontend/vercel.json](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/frontend/vercel.json))
-  - Documentation and client guides ([docs/](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/))
-* **Excluded from Version Control:**
-  - `node_modules/` and `*/node_modules/`
-  - `dist/` and `*/dist/`
-  - `.env`, `.env.local`, and all environment secrets
-  - Database backup dumps (`*.sql.gz`, `*.sql.bak`)
-  - Server archives (`*.zip`, `*.tar.gz`)
-  - Editor metadata (`.vscode/`, `.idea/`)
+* **Authentication:** Authenticated via GitHub CLI device authorization flow as `aliahmedkhan2579-create`.
+* **Remote Configuration:** Attached as `origin` (`https://github.com/aliahmedkhan2579-create/alma-signature.git`).
+* **Branch:** `main` set to track `origin/main`.
+* **Remote Verification:** Verified using `gh repo view` and `git log`. Commit history, clean database schema (`database/alma-signature-custom-clean.sql`), documentation, and source code are successfully pushed.
+* **Security & Exclusion:** Zero `.env` or `.env.local` files committed. `.gitignore` strictly protects environment secrets, database dumps, `node_modules/`, and build artifacts.
 
 ---
 
-## 2. Pre-Push Security Audit Results
+## 2. Vercel Project & Deployment Status
 
-A strict pre-push security audit was conducted across the Git tree and history:
-
-1. **Environment Secrets:** Verified that zero `.env` or `.env.local` files exist in Git tracking. `.gitignore` strictly ignores all `.env*` variants.
-2. **Database Credentials:** Verified that `backend/config/database.php` reads credentials exclusively from environment variables or a local `.env` parser with safe fallbacks. Raw credentials are never hardcoded.
-3. **Database Exception Sanitization:** Updated `Database.php` so PDO connection failures log internally to `error_log` and return sanitized generic JSON messages, preventing server hostname or database user leakage.
-4. **Admin Password Revocation:** 
-   - The previously exposed demo password was revoked.
-   - Generated a new cryptographically secure admin passkey: `Alma9#Vq8$Lux2026!Pfm`.
-   - Updated `database/alma-signature-custom-clean.sql` and `database/seed.sql` with the bcrypt hash (`$2y$12$ZQvRo6Rx5U5IYAHB552lFOJn9WfBKCAzWZhyCCmPaOo0CLulXGV4K`).
-   - Synchronized the active MySQL database.
-5. **Direct Web Download Gate:** Hardened `.htaccess` files in `backend/` and `backend/public/` with `<FilesMatch>` rules blocking any HTTP requests for `.env`, `.sql`, `.log`, `.bak`, `.sh`, or `.yml`.
-
----
-
-## 3. Official Flow to Push to GitHub
-
-Because Git Credential Manager requires browser-based authentication rather than raw passwords in chat, follow these two official steps:
-
-### Step 1: Create the Private Repository on GitHub
-1. Open your browser and go to [https://github.com/new](https://github.com/new).
-2. Repository name: `alma-signature-custom`.
-3. Choose **Private**.
-4. Leave *"Add a README"*, *".gitignore"*, and *"license"* unchecked (the local project already contains them).
-5. Click **Create repository**.
-
-### Step 2: Push Local Project to GitHub
-In your terminal (PowerShell or Git Bash), run:
-```bash
-cd "C:\Users\LAPTOP LAB\.gemini\antigravity\scratch\alma-signature-custom"
-git remote add origin https://github.com/<your-github-username>/alma-signature-custom.git
-git push -u origin main
-```
-*Windows Git Credential Manager will launch a secure browser popup for 1-click GitHub authorization.*
+* **Vercel Account:** `ghkgkjgjk` (User: `aliahmedkhan2579-9735`).
+* **Project Name:** `alma-signature`.
+* **Project ID:** `prj_Csu1JahPGprk5CRPQ8ogYPZ7Mt9Z`.
+* **Connected Git Repository:** `aliahmedkhan2579-create/alma-signature` (GitHub).
+* **Automatic CI/CD:** Active. Every commit pushed to GitHub `main` triggers an automated Vercel production build.
+* **Project Configuration:**
+  - **Framework Preset:** Vite
+  - **Root Directory:** `frontend`
+  - **Build Command:** `npm run build`
+  - **Output Directory:** `dist`
+* **Access Control:** Deployment Protection / SSO disabled (`ssoProtection: false`). Production site is completely public.
+* **Production Aliases:**
+  - Primary Domain: [https://alma-signature-luxury.vercel.app](https://alma-signature-luxury.vercel.app)
+  - Secondary Domain: `https://frontend-sigma-mocha-74.vercel.app`
 
 ---
 
-## 4. Connecting the GitHub Repository to Vercel
+## 3. Browser Quality Assurance & Visual Verification
 
-Once your GitHub repository is created, connect it to Vercel for continuous deployment:
+Automated browser testing was conducted by an independent auditor across desktop and mobile viewports:
 
-### Web Dashboard Flow (Fastest — 1 Click)
-1. Go to [https://vercel.com/new](https://vercel.com/new).
-2. Under **"Import Git Repository"**, select `alma-signature-custom`.
-3. Configure Project Settings:
-   - **Framework Preset:** Vite
-   - **Root Directory:** Click "Edit" and choose `frontend` *(or leave root; our pre-configured `vercel.json` supports both)*.
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. Expand **Environment Variables**:
-   - **Name:** `VITE_API_BASE_URL`
-   - **Value:** `https://api.almasignature.com/api` *(or your live cPanel backend URL)*
-5. Click **Deploy**. Vercel will build the frontend and provide your live URL (e.g. `https://alma-signature-custom.vercel.app`).
+| Test Area | Status | Observed Behavior |
+|---|---|---|
+| **Homepage Desktop (1440×900)** | **PASS** | HTTP 200 OK. Full concierge bar, navigation menu, gold-accented typography (`Cinzel` & `Montserrat`), and restored luxury product card featuring authentic Executive Extrait flacon photography. |
+| **Direct SPA Routing (`/shop`)** | **PASS** | HTTP 200 OK. Direct navigation and page refresh both return HTTP 200 (no 404). Renders category filter buttons (`All`, `Premium`, `Classic`, `Men`, `Women`, `Unisex`), search input, and sort dropdown. |
+| **Direct SPA Routing (`/collections`)** | **PASS** | HTTP 200 OK. Direct navigation and page refresh both succeed. Renders Premium & Classic collections showcase. |
+| **Admin Login Portal (`/admin/login`)** | **PASS** | HTTP 200 OK. Direct navigation and page refresh both succeed. Renders administrative console with `Administrative Email` input, `Security Passkey` input, and login button. |
+| **Mobile Viewport (375×812)** | **PASS** | Zero horizontal overflow (`body` width 367.33px). Interactive hamburger menu toggles full-screen navigation drawer with all links, CTAs, and concierge details. |
 
 ---
 
-## 5. Backend Compatibility & Hosted Architecture
+## 4. Backend Limitations & Architecture Status
 
-* **Vercel Scope:** Vercel hosts the React 18 Single Page Application on its Global Edge Network with instant CDN caching and SPA redirect handling.
-* **Backend Architecture:** Vercel does not run persistent MySQL databases or multi-file PHP REST APIs.
-* **Integration:** The Vercel frontend is pre-wired to call `VITE_API_BASE_URL` (`https://api.almasignature.com/api`).
-* **Backend Host:** Upload the prepared [alma-signature-backend.zip](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/alma-signature-backend.zip) into your cPanel subdomain `api.almasignature.com` following [CPANEL-BACKEND-DEPLOYMENT-GUIDE.md](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/CPANEL-BACKEND-DEPLOYMENT-GUIDE.md).
+* **Vercel Scope:** Vercel hosts the React 18 frontend as a high-speed Single Page Application on its Global Edge Network.
+* **Backend Architecture:** Vercel does **not** execute traditional PHP REST APIs or run persistent MySQL database daemons.
+* **Current Behavior on Live URL:** 
+  The storefront UI and static flacon imagery render immediately. Calls to `/api/products` or `/api/auth/login` on the Vercel domain hit Vercel's edge network rather than a PHP server.
+* **To Connect Full Backend (cPanel):**
+  1. Upload [alma-signature-backend.zip](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/alma-signature-backend.zip) to your cPanel subdomain `api.almasignature.com` following [CPANEL-BACKEND-DEPLOYMENT-GUIDE.md](file:///C:/Users/LAPTOP%20LAB/.gemini/antigravity/scratch/alma-signature-custom/docs/CPANEL-BACKEND-DEPLOYMENT-GUIDE.md).
+  2. In Vercel Project Settings → Environment Variables, set `VITE_API_BASE_URL` to `https://api.almasignature.com/api`.
+  3. Once connected, dynamic product catalog loading, cart order recording, and admin product edits will operate end-to-end.
 
 ---
 
-## 6. Preservation of Existing Deployments
+## 5. Preservation of Existing Environments
 
-* **Netlify Deployment:** The active Netlify site ([https://alma-signature-demo.netlify.app](https://alma-signature-demo.netlify.app)) remains live, unaffected, and available.
-* **Local Development:** The local Vite server (`http://127.0.0.1:5173`), PHP API (`http://127.0.0.1:8000`), and MySQL 8.4 (`port 10041`) remain running.
-* **Customer Data:** Zero real customer data or private orders have been modified or deleted.
+* **Netlify Deployment:** The active Netlify client demonstration site ([https://alma-signature-demo.netlify.app](https://alma-signature-demo.netlify.app)) remains untouched and active.
+* **Local Staging:** The local Vite server (`http://127.0.0.1:5173`), PHP API (`http://127.0.0.1:8000`), and MySQL 8.4 (`port 10041`) remain untouched and running.
+* **Customer Data:** Zero customer records or orders were modified or deleted.
