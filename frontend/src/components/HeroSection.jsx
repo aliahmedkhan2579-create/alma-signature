@@ -150,7 +150,7 @@ export const HeroSection = () => {
                   alt="Alma Signature Executive Extrait de Parfum Showcase"
                   loading="eager"
                   fetchPriority="high"
-                  className="max-h-[340px] sm:max-h-[400px] w-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105"
+                  className="max-h-[340px] sm:max-h-[400px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105 block"
                 />
               </picture>
             </div>

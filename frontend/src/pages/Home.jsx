@@ -210,7 +210,7 @@ export const Home = () => {
                   src={craftShowcaseJpg}
                   alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
                   loading="lazy"
-                  className="max-h-[380px] w-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.98)] transition-transform duration-700 hover:scale-105"
+                  className="max-h-[380px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.98)] transition-transform duration-700 hover:scale-105 block"
                 />
               </picture>
               <div className="absolute bottom-5 left-5 right-5 bg-luxury-black/90 backdrop-blur-md border border-luxury-gold/40 rounded-2xl p-3.5 text-center text-xs shadow-xl">
