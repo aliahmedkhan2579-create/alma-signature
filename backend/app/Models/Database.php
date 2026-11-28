@@ -19,10 +19,11 @@ class Database {
             try {
                 self::$instance = new PDO($dsn, $config['username'], $config['password'], $options);
             } catch (PDOException $e) {
+                error_log('Database connection error: ' . $e->getMessage());
                 http_response_code(500);
                 echo json_encode([
                     'success' => false,
-                    'message' => 'Database connection failed: ' . $e->getMessage()
+                    'message' => 'Database connection failed. Please verify server environment configuration.'
                 ]);
                 exit;
             }
