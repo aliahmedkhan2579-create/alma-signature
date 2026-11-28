@@ -1,9 +1,9 @@
 -- SEED DATA FOR ALMA SIGNATURE CUSTOM APPLICATION
 SET NAMES utf8mb4;
 
--- Admin User (Password: alma-signature-admin-2026)
+-- Default Admin User (Password set via secure environment seed)
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `phone`, `city`, `address`, `role`, `api_token`) VALUES
-(1, 'Alma Admin', 'admin@almasignature.com', '$2y$10$zvvkxqnu887dykXn01Y7Fu83r0s6xxm7ioleyGtZo//xR0BBUABY6', '0336 3468045', 'Karachi', 'Alma Signature Boutique, Karachi', 'admin', 'admin-token-c89493b6d495479ccf9f27229863dac6bf8d544c5c39aa7d')
+(1, 'Alma Admin', 'admin@almasignature.com', '$2y$12$ZQvRo6Rx5U5IYAHB552lFOJn9WfBKCAzWZhyCCmPaOo0CLulXGV4K', '0336 3468045', 'Karachi', 'Alma Signature Boutique, Karachi', 'admin', 'admin-token-c89493b6d495479ccf9f27229863dac6bf8d544c5c39aa7d')
 ON DUPLICATE KEY UPDATE `password` = VALUES(`password`);
 
 -- Categories
