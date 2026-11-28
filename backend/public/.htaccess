@@ -1,0 +1,18 @@
+# Alma Signature REST API — Apache / cPanel / LiteSpeed Rewrite Rules
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Handle Authorization Header in Apache/cPanel
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Allow direct access to real files and directories (e.g. /uploads/...)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+
+    # Route all other requests to index.php
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Security: Disable directory browsing
+Options -Indexes

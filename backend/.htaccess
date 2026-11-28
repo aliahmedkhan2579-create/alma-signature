@@ -1,0 +1,19 @@
+# Alma Signature Backend Root Wrapper
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # If already targeting public, don't loop
+    RewriteCond %{REQUEST_URI} !^/public/
+
+    # Rewrite all traffic to public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Protect sensitive directories from direct web access
+<IfModule mod_rewrite.c>
+    RewriteRule ^(app|config|database) - [F,L]
+</IfModule>
