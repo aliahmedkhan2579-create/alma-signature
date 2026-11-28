@@ -288,56 +288,16 @@ export const DEMO_ADMIN_USER = {
 };
 
 export const DEMO_STATS = {
-  total_orders: 24,
-  pending_orders: 3,
-  completed_orders: 19,
-  cancelled_orders: 2,
-  total_sales: 218500,
+  total_orders: 0,
+  pending_orders: 0,
+  completed_orders: 0,
+  cancelled_orders: 0,
+  total_sales: 0,
   total_products: 9,
-  total_customers: 18,
+  total_customers: 0,
   low_stock_count: 0,
-  pending_returns: 1,
-  recent_orders: [
-    {
-      id: 1024,
-      order_number: "ALMA-2026-1024",
-      customer_name: "Tariq Mansoor",
-      customer_email: "tariq.mansoor@example.com",
-      customer_phone: "0300 1234567",
-      total_amount: 19000,
-      payment_method: "cod",
-      order_status: "pending",
-      payment_status: "pending",
-      city: "Karachi",
-      created_at: "2026-11-28 10:15:00"
-    },
-    {
-      id: 1023,
-      order_number: "ALMA-2026-1023",
-      customer_name: "Ayesha Khan",
-      customer_email: "ayesha.khan@example.com",
-      customer_phone: "0321 7654321",
-      total_amount: 17800,
-      payment_method: "bank_transfer",
-      order_status: "processing",
-      payment_status: "verified",
-      city: "Lahore",
-      created_at: "2026-11-27 18:40:00"
-    },
-    {
-      id: 1022,
-      order_number: "ALMA-2026-1022",
-      customer_name: "Hamza Malik",
-      customer_email: "hamza.m@example.com",
-      customer_phone: "0333 9876543",
-      total_amount: 12500,
-      payment_method: "cod",
-      order_status: "delivered",
-      payment_status: "paid",
-      city: "Islamabad",
-      created_at: "2026-11-27 12:20:00"
-    }
-  ]
+  pending_returns: 0,
+  recent_orders: []
 };
 
 export const DEMO_SETTINGS = {

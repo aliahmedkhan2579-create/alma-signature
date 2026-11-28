@@ -37,7 +37,7 @@ const getStoredOrders = () => {
       if (Array.isArray(parsed)) return parsed;
     }
   } catch (e) {}
-  return [...DEMO_STATS.recent_orders];
+  return [];
 };
 
 const saveStoredOrders = (orders) => {
@@ -397,12 +397,22 @@ export const api = {
       { headers: { 'Authorization': `Bearer ${token}` } },
       () => {
         const prods = getStoredProducts();
+        const orders = getStoredOrders();
+        const totalSales = orders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
         return {
           success: true,
           message: 'Admin stats retrieved',
           data: {
-            ...DEMO_STATS,
-            total_products: prods.length
+            total_orders: orders.length,
+            pending_orders: orders.filter(o => o.order_status === 'pending').length,
+            completed_orders: orders.filter(o => o.order_status === 'delivered' || o.order_status === 'completed').length,
+            cancelled_orders: orders.filter(o => o.order_status === 'cancelled').length,
+            total_sales: totalSales,
+            total_products: prods.length,
+            total_customers: 0,
+            low_stock_count: prods.filter(p => Number(p.stock_quantity) <= 5).length,
+            pending_returns: 0,
+            recent_orders: orders.slice(0, 5)
           }
         };
       }
@@ -679,11 +689,7 @@ export const api = {
       () => ({
         success: true,
         message: 'Customers retrieved',
-        data: [
-          { id: 1, name: 'Tariq Mansoor', email: 'tariq.mansoor@example.com', phone: '0300 1234567', city: 'Karachi', address: 'DHA Phase 6, Karachi', created_at: '2026-11-20 14:10:00' },
-          { id: 2, name: 'Ayesha Khan', email: 'ayesha.khan@example.com', phone: '0321 7654321', city: 'Lahore', address: 'Gulberg III, Lahore', created_at: '2026-11-22 18:25:00' },
-          { id: 3, name: 'Hamza Malik', email: 'hamza.m@example.com', phone: '0333 9876543', city: 'Islamabad', address: 'F-7/2, Islamabad', created_at: '2026-11-25 11:30:00' }
-        ]
+        data: []
       })
     );
   },
@@ -696,17 +702,7 @@ export const api = {
       () => ({
         success: true,
         message: 'Return requests retrieved',
-        data: [
-          {
-            id: 1,
-            order_number: 'ALMA-2026-1015',
-            customer_name: 'Zainab Qureshi',
-            customer_email: 'zainab.q@example.com',
-            reason: 'Scent profile too smoky for personal preference. Requesting exchange for Senorita.',
-            status: 'pending',
-            created_at: '2026-11-26 16:45:00'
-          }
-        ]
+        data: []
       })
     );
   },
