@@ -8,6 +8,7 @@ import {
   DEMO_STATS,
   DEMO_SETTINGS
 } from './mockData';
+import { supabase, isSupabaseConfigured } from './supabaseClient';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -88,6 +89,9 @@ async function safeRequest(endpoint, options = {}, fallbackFn = null) {
 export const api = {
   // Production Backend Connectivity Check
   async checkBackendStatus() {
+    if (isSupabaseConfigured && supabase) {
+      return { isOnline: true, isRealBackend: true, provider: 'supabase' };
+    }
     try {
       const res = await fetch(`${API_BASE}/health`, {
         headers: {
@@ -132,6 +136,44 @@ export const api = {
   },
 
   async getProducts(params = {}) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        let query = supabase.from('products').select('*');
+        if (params.sort === 'price_asc') {
+          query = query.order('price', { ascending: true });
+        } else if (params.sort === 'price_desc') {
+          query = query.order('price', { ascending: false });
+        } else if (params.sort === 'name_asc') {
+          query = query.order('title', { ascending: true });
+        } else {
+          query = query.order('id', { ascending: true });
+        }
+        const { data, error } = await query;
+        if (!error && Array.isArray(data) && data.length > 0) {
+          let list = data;
+          if (params.category && params.category !== 'all') {
+            const cat = params.category.toLowerCase();
+            list = list.filter(p => {
+              const slugs = (p.category_slugs || []).map(s => s.toLowerCase());
+              const names = (p.categories || []).map(n => n.toLowerCase());
+              return slugs.includes(cat) || names.includes(cat);
+            });
+          }
+          if (params.search && params.search.trim()) {
+            const q = params.search.toLowerCase().trim();
+            list = list.filter(p => {
+              const title = (p.title || p.name || '').toLowerCase();
+              const desc = `${p.short_desc || ''} ${p.description || ''} ${p.top_notes || ''}`.toLowerCase();
+              return title.includes(q) || desc.includes(q);
+            });
+          }
+          return { success: true, message: 'Products retrieved from Supabase', data: list };
+        }
+      } catch (e) {
+        console.warn('Supabase query failed, using master catalog:', e);
+      }
+    }
+
     const query = new URLSearchParams();
     if (params.category && params.category !== 'all') query.append('category', params.category);
     if (params.search) query.append('search', params.search);
@@ -181,6 +223,38 @@ export const api = {
   },
 
   async getProduct(slugOrId) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const isId = !isNaN(slugOrId);
+        const cleanSlug = String(slugOrId).toLowerCase().trim();
+        let query = supabase.from('products').select('*');
+        if (isId) {
+          query = query.eq('id', Number(slugOrId));
+        } else {
+          query = query.ilike('slug', `${cleanSlug}%`);
+        }
+        const { data, error } = await query;
+        if (!error && Array.isArray(data) && data.length > 0) {
+          const prod = data[0];
+          const { data: relatedData } = await supabase
+            .from('products')
+            .select('*')
+            .neq('id', prod.id)
+            .limit(4);
+          return {
+            success: true,
+            message: 'Product retrieved from Supabase',
+            data: {
+              ...prod,
+              related_products: relatedData || []
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Supabase product query failed, falling back:', e);
+      }
+    }
+
     return safeRequest(`/products/${slugOrId}`, {}, () => {
       const list = [...INITIAL_PRODUCTS];
       const isId = !isNaN(slugOrId);
@@ -527,6 +601,25 @@ export const api = {
   },
 
   async getAdminProducts(params = {}) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('*')
+          .order('id', { ascending: true });
+        if (!error && Array.isArray(data) && data.length > 0) {
+          return {
+            success: true,
+            isBackendOffline: false,
+            message: 'Admin products retrieved from Supabase',
+            data
+          };
+        }
+      } catch (e) {
+        console.warn('Supabase admin products query failed:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     const query = new URLSearchParams();
     if (params.category && params.category !== 'all') query.append('category', params.category);
@@ -572,6 +665,25 @@ export const api = {
   },
 
   async createProduct(productData) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .insert([productData])
+          .select();
+        if (!error && data) {
+          return {
+            success: true,
+            message: 'Fragrance published successfully to live Supabase database!',
+            data: data[0]
+          };
+        }
+        return { success: false, message: error?.message || 'Failed to create product in Supabase.' };
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       '/admin/products',
@@ -594,6 +706,26 @@ export const api = {
   },
 
   async updateProduct(id, productData) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .update(productData)
+          .eq('id', id)
+          .select();
+        if (!error && data) {
+          return {
+            success: true,
+            message: `Fragrance #${id} updated successfully in live Supabase database!`,
+            data: data[0]
+          };
+        }
+        return { success: false, message: error?.message || 'Failed to update product in Supabase.' };
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       `/admin/products/${id}`,
@@ -616,6 +748,24 @@ export const api = {
   },
 
   async deleteProduct(id) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase
+          .from('products')
+          .delete()
+          .eq('id', id);
+        if (!error) {
+          return {
+            success: true,
+            message: `Fragrance #${id} deleted from live Supabase database.`
+          };
+        }
+        return { success: false, message: error?.message || 'Failed to delete product in Supabase.' };
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       `/admin/products/${id}`,
