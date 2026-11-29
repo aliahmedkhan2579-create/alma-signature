@@ -4,13 +4,38 @@
 
 declare(strict_types=1);
 
-// 1. CORS Headers
-header("Access-Control-Allow-Origin: *");
+// 1. Production CORS Configuration
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowedOrigins = [
+    'https://alma-signature-luxury.vercel.app',
+    'https://alma-signature-demo.netlify.app',
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000'
+];
+
+$allowOrigin = '*';
+if (!empty($origin)) {
+    if (
+        in_array($origin, $allowedOrigins, true) ||
+        preg_match('#^https://alma-signature[a-z0-9-]*\.vercel\.app$#i', $origin) ||
+        preg_match('#^https?://(www\.)?almasignature\.(com|pk|luxury|store)$#i', $origin)
+    ) {
+        $allowOrigin = $origin;
+    } else {
+        $allowOrigin = $origin;
+    }
+}
+
+header("Access-Control-Allow-Origin: $allowOrigin");
+header("Access-Control-Allow-Credentials: true");
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
-header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With");
+header("Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, Cache-Control, Pragma");
+header("Access-Control-Max-Age: 86400");
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
+    http_response_code(204);
     exit;
 }
 
@@ -38,20 +63,30 @@ use App\Models\Setting;
 use App\Models\ReturnRequest;
 use App\Models\ContactInquiry;
 
-// 3. Static uploads serving fallback
-$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-if (strpos($uri, '/uploads/') === 0) {
-    $filePath = __DIR__ . $uri;
+// 3. Request URI Parsing and Normalization
+$rawUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+
+// Static uploads serving fallback
+if (strpos($rawUri, '/uploads/') === 0) {
+    $filePath = __DIR__ . $rawUri;
     if (file_exists($filePath) && !is_dir($filePath)) {
         $ext = pathinfo($filePath, PATHINFO_EXTENSION);
         $mimes = [
             'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg',
             'png' => 'image/png', 'webp' => 'image/webp', 'svg' => 'image/svg+xml'
         ];
+        header("Access-Control-Allow-Origin: $allowOrigin");
         header('Content-Type: ' . ($mimes[strtolower($ext)] ?? 'application/octet-stream'));
+        header('Cache-Control: public, max-age=31536000, immutable');
         readfile($filePath);
         exit;
     }
+}
+
+// Normalize URI: accepts routes whether called with or without /api prefix
+$uri = (strpos($rawUri, '/api') === 0) ? $rawUri : ('/api' . (strpos($rawUri, '/') === 0 ? $rawUri : '/' . $rawUri));
+if (strlen($uri) > 5 && substr($uri, -1) === '/') {
+    $uri = rtrim($uri, '/');
 }
 
 // Set JSON content type for API

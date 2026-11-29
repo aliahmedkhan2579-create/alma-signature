@@ -28,8 +28,8 @@ return [
     // On cPanel, DB_HOST is usually 'localhost' or '127.0.0.1'
     'host' => $env('DB_HOST', '127.0.0.1'),
     
-    // On local development port is 10041; on standard cPanel/MySQL port is 3306 (set in .env)
-    'port' => (int)$env('DB_PORT', 10041),
+    // On standard cPanel/LAMP/MySQL port is 3306; on custom/local environments set DB_PORT in .env
+    'port' => (int)$env('DB_PORT', 3306),
     
     // Database name (e.g. cpaneluser_almasignature)
     'database' => $env('DB_DATABASE', 'alma_signature_custom'),
