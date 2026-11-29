@@ -827,16 +827,6 @@ export default function AdminProducts() {
               </button>
             </div>
 
-            {/* Database Offline Advisory */}
-            {isBackendOffline && (
-              <div className="p-3.5 bg-amber-950/70 border border-amber-700/80 text-amber-200 text-xs rounded-lg flex items-start gap-2.5">
-                <span className="text-base flex-shrink-0">⚠️</span>
-                <div className="leading-relaxed">
-                  <strong>Database Disconnected:</strong> This frontend is running in static decoupled mode. Changes made here <strong>will not be saved or visible to clients</strong> until your PHP/MySQL backend (e.g. cPanel or Railway) is hosted and connected via <code className="bg-amber-900/80 px-1 py-0.5 rounded font-mono text-[11px] text-white">VITE_API_BASE_URL</code>.
-                </div>
-              </div>
-            )}
-
             {/* Form Error Banner */}
             {formError && (
               <div className="p-3 bg-red-950/80 border border-red-800 text-red-200 text-xs rounded-lg flex items-center gap-2">

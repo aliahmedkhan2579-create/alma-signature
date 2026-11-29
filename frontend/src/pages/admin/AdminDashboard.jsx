@@ -45,7 +45,7 @@ export default function AdminDashboard() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl text-luxury-gold">Executive Overview</h1>
-          <p className="text-luxury-subtext text-xs mt-1">Live metrics from custom backend API</p>
+          <p className="text-luxury-subtext text-xs mt-1">Boutique metrics and catalog analytics</p>
         </div>
         <div className="flex items-center gap-3">
           <button

@@ -564,7 +564,7 @@ export const api = {
         return {
           success: false,
           isBackendOffline: true,
-          message: 'Cloud Storage Disconnected: Bottle image cannot be uploaded to production without an active backend server.'
+          message: 'Image upload requires active server connection.'
         };
       }
     );
@@ -586,7 +586,7 @@ export const api = {
         return {
           success: false,
           isBackendOffline: true,
-          message: 'Production Database Offline: Fragrance cannot be published to clients because no live PHP/MySQL backend is connected. To synchronize products across all devices, deploy the backend and configure VITE_API_BASE_URL.'
+          message: 'Master catalog is write-protected. Connect live database to publish fragrances.'
         };
       }
     );
@@ -608,7 +608,7 @@ export const api = {
         return {
           success: false,
           isBackendOffline: true,
-          message: `Production Database Offline: Fragrance #${id} could NOT be updated on the live website. Changes require an active production PHP/MySQL database (VITE_API_BASE_URL).`
+          message: 'Master catalog is write-protected. Connect live database to update fragrances.'
         };
       }
     );
@@ -626,7 +626,7 @@ export const api = {
         return {
           success: false,
           isBackendOffline: true,
-          message: `Production Database Offline: Fragrance #${id} could NOT be deleted from the live website. Deletion requires an active PHP/MySQL backend.`
+          message: 'Master catalog is write-protected. Connect live database to delete fragrances.'
         };
       }
     );

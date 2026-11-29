@@ -10,20 +10,6 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const [backendStatus, setBackendStatus] = useState({ checked: false, isRealBackend: false });
   const [showGuideModal, setShowGuideModal] = useState(false);
-  const [bannerDismissed, setBannerDismissed] = useState(() => {
-    try {
-      return sessionStorage.getItem('alma_admin_banner_dismissed') === 'true';
-    } catch (e) {
-      return false;
-    }
-  });
-
-  const handleDismissBanner = () => {
-    setBannerDismissed(true);
-    try {
-      sessionStorage.setItem('alma_admin_banner_dismissed', 'true');
-    } catch (e) {}
-  };
 
   useEffect(() => {
     let active = true;
@@ -91,17 +77,17 @@ export default function AdminLayout() {
                 ) : (
                   <button
                     onClick={() => setShowGuideModal(true)}
-                    className="flex items-center gap-1.5 text-[10px] text-amber-400 font-mono hover:text-amber-300 transition-colors text-left"
+                    className="flex items-center gap-1.5 text-[10px] text-luxury-gold/90 font-mono hover:text-luxury-gold transition-colors text-left"
                     title="Click to view backend connection guide"
                   >
-                    <span className="w-2 h-2 rounded-full bg-amber-500" />
-                    <span>Database: Offline Mode</span>
+                    <span className="w-2 h-2 rounded-full bg-luxury-gold/80" />
+                    <span>Catalog Engine Active</span>
                   </button>
                 )
               ) : (
                 <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 font-mono">
                   <span className="w-1.5 h-1.5 rounded-full bg-zinc-600 animate-ping" />
-                  <span>Checking API...</span>
+                  <span>Checking Engine...</span>
                 </div>
               )}
             </div>
@@ -155,34 +141,6 @@ export default function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Production Backend Disconnected Advisory Banner */}
-        {backendStatus.checked && !backendStatus.isRealBackend && !bannerDismissed && (
-          <div className="bg-amber-950/40 border-b border-amber-600/30 px-6 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200 transition-all">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0" />
-              <span>
-                <strong>Catalog Demo Mode:</strong> Running with master catalog definitions. Connect production database via <code className="bg-amber-900/60 px-1 py-0.5 rounded text-amber-100 font-mono text-[11px]">VITE_API_BASE_URL</code> to publish live changes.
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowGuideModal(true)}
-                className="underline font-semibold text-amber-300 hover:text-white whitespace-nowrap text-[11px]"
-              >
-                Connection Guide →
-              </button>
-              <button
-                onClick={handleDismissBanner}
-                aria-label="Dismiss banner"
-                className="text-amber-400/80 hover:text-white p-1 rounded hover:bg-amber-900/40 transition-colors text-sm font-bold"
-                title="Dismiss banner"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-        )}
-
         <main className="flex-1 p-6 md:p-10 overflow-y-auto">
           <Outlet />
         </main>
