@@ -12,7 +12,7 @@ import {
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 // Demo Local Storage Helpers
-const STORAGE_PRODUCTS_KEY = 'alma_demo_products_v3';
+const STORAGE_PRODUCTS_KEY = 'alma_master_products_v4';
 
 const getStoredProducts = () => {
   try {
@@ -26,6 +26,7 @@ const getStoredProducts = () => {
   try {
     localStorage.removeItem('alma_demo_products');
     localStorage.removeItem('alma_demo_products_v2');
+    localStorage.removeItem('alma_demo_products_v3');
     localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(INITIAL_PRODUCTS));
   } catch (e) {}
   return [...INITIAL_PRODUCTS];
