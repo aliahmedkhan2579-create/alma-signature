@@ -197,10 +197,10 @@ export const ProductDetails = () => {
             )}
           </div>
 
-          {/* Short Description */}
-          <p className="text-zinc-300 text-sm leading-relaxed">
-            {product.short_description || product.description || 'An exclusive luxury fragrance macerated with 100% pure imported perfume oils for enduring projection and distinction.'}
-          </p>
+          {/* Narrative / Description */}
+          <div className="text-zinc-300 text-sm leading-relaxed whitespace-pre-line space-y-3">
+            {product.description || product.short_description || product.short_desc || 'An exclusive luxury fragrance macerated with 100% pure imported perfume oils for enduring projection and distinction.'}
+          </div>
 
           {/* Stock Notice (Transparent, not claiming unconfirmed inventory) */}
           <div className="flex items-center gap-2 text-xs text-emerald-400">
