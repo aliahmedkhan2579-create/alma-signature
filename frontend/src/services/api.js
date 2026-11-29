@@ -667,9 +667,25 @@ export const api = {
   async createProduct(productData) {
     if (isSupabaseConfigured && supabase) {
       try {
+        const reg = Number(productData.regular_price) || 0;
+        const sale = productData.sale_price !== null && !isNaN(productData.sale_price) && Number(productData.sale_price) > 0
+          ? Number(productData.sale_price)
+          : null;
+        const effectivePrice = sale !== null ? sale : reg;
+
+        const cleanPayload = {
+          ...productData,
+          regular_price: reg,
+          sale_price: sale,
+          price: effectivePrice,
+          updated_at: new Date().toISOString()
+        };
+        delete cleanPayload.category_id;
+        delete cleanPayload.category_ids;
+
         const { data, error } = await supabase
           .from('products')
-          .insert([productData])
+          .insert([cleanPayload])
           .select();
         if (!error && data) {
           return {
@@ -708,9 +724,29 @@ export const api = {
   async updateProduct(id, productData) {
     if (isSupabaseConfigured && supabase) {
       try {
+        const cleanPayload = {
+          ...productData,
+          updated_at: new Date().toISOString()
+        };
+        if (productData.regular_price !== undefined) {
+          cleanPayload.regular_price = Number(productData.regular_price) || 0;
+        }
+        if (productData.sale_price !== undefined) {
+          cleanPayload.sale_price = productData.sale_price !== null && !isNaN(productData.sale_price) && Number(productData.sale_price) > 0
+            ? Number(productData.sale_price)
+            : null;
+        }
+        if (cleanPayload.regular_price !== undefined) {
+          cleanPayload.price = cleanPayload.sale_price !== null && cleanPayload.sale_price !== undefined
+            ? cleanPayload.sale_price
+            : cleanPayload.regular_price;
+        }
+        delete cleanPayload.category_id;
+        delete cleanPayload.category_ids;
+
         const { data, error } = await supabase
           .from('products')
-          .update(productData)
+          .update(cleanPayload)
           .eq('id', id)
           .select();
         if (!error && data) {
