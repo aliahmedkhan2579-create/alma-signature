@@ -12,20 +12,28 @@ import {
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
 // Demo Local Storage Helpers
+const STORAGE_PRODUCTS_KEY = 'alma_demo_products_v3';
+
 const getStoredProducts = () => {
   try {
-    const saved = localStorage.getItem('alma_demo_products');
+    const saved = localStorage.getItem(STORAGE_PRODUCTS_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
+  } catch (e) {}
+  // Reset and seed fresh catalog definitions
+  try {
+    localStorage.removeItem('alma_demo_products');
+    localStorage.removeItem('alma_demo_products_v2');
+    localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(INITIAL_PRODUCTS));
   } catch (e) {}
   return [...INITIAL_PRODUCTS];
 };
 
 const saveStoredProducts = (prods) => {
   try {
-    localStorage.setItem('alma_demo_products', JSON.stringify(prods));
+    localStorage.setItem(STORAGE_PRODUCTS_KEY, JSON.stringify(prods));
   } catch (e) {}
 };
 
