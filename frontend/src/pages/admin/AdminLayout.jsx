@@ -10,6 +10,20 @@ export default function AdminLayout() {
   const navigate = useNavigate();
   const [backendStatus, setBackendStatus] = useState({ checked: false, isRealBackend: false });
   const [showGuideModal, setShowGuideModal] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(() => {
+    try {
+      return sessionStorage.getItem('alma_admin_banner_dismissed') === 'true';
+    } catch (e) {
+      return false;
+    }
+  });
+
+  const handleDismissBanner = () => {
+    setBannerDismissed(true);
+    try {
+      sessionStorage.setItem('alma_admin_banner_dismissed', 'true');
+    } catch (e) {}
+  };
 
   useEffect(() => {
     let active = true;
@@ -141,21 +155,31 @@ export default function AdminLayout() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Production Backend Disconnected Warning Banner */}
-        {backendStatus.checked && !backendStatus.isRealBackend && (
-          <div className="bg-amber-950/60 border-b border-amber-600/40 px-6 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200">
+        {/* Production Backend Disconnected Advisory Banner */}
+        {backendStatus.checked && !backendStatus.isRealBackend && !bannerDismissed && (
+          <div className="bg-amber-950/40 border-b border-amber-600/30 px-6 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-amber-200 transition-all">
             <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse flex-shrink-0" />
               <span>
-                <strong>Shared Database Offline:</strong> The frontend is running in static catalog mode because no PHP/MySQL backend is hosted on Vercel. Product modifications require connecting <code className="bg-amber-900/80 px-1 py-0.5 rounded text-amber-100 font-mono text-[11px]">VITE_API_BASE_URL</code>.
+                <strong>Catalog Demo Mode:</strong> Running with master catalog definitions. Connect production database via <code className="bg-amber-900/60 px-1 py-0.5 rounded text-amber-100 font-mono text-[11px]">VITE_API_BASE_URL</code> to publish live changes.
               </span>
             </div>
-            <button
-              onClick={() => setShowGuideModal(true)}
-              className="underline font-semibold text-amber-300 hover:text-white whitespace-nowrap text-[11px]"
-            >
-              How to Connect Database →
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowGuideModal(true)}
+                className="underline font-semibold text-amber-300 hover:text-white whitespace-nowrap text-[11px]"
+              >
+                Connection Guide →
+              </button>
+              <button
+                onClick={handleDismissBanner}
+                aria-label="Dismiss banner"
+                className="text-amber-400/80 hover:text-white p-1 rounded hover:bg-amber-900/40 transition-colors text-sm font-bold"
+                title="Dismiss banner"
+              >
+                ✕
+              </button>
+            </div>
           </div>
         )}
 
