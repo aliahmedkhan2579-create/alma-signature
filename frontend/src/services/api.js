@@ -54,10 +54,15 @@ const saveStoredOrders = (orders) => {
   } catch (e) {}
 };
 
-// Safe request wrapper that falls back to client demo mode if backend returns HTML (e.g. Vercel SPA) or fails
+// Safe request wrapper that talks to real backend or falls back cleanly
 async function safeRequest(endpoint, options = {}, fallbackFn = null) {
   try {
-    const res = await fetch(`${API_BASE}${endpoint}`, options);
+    const headers = {
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      ...(options.headers || {})
+    };
+    const res = await fetch(`${API_BASE}${endpoint}`, { ...options, headers });
     const contentType = res.headers.get('content-type') || '';
 
     // If real backend returned valid JSON, use it
@@ -70,9 +75,8 @@ async function safeRequest(endpoint, options = {}, fallbackFn = null) {
     if (fallbackFn) {
       return await fallbackFn();
     }
-    return { success: false, message: 'Unexpected non-JSON response from server.' };
+    return { success: false, message: 'Backend unreachable or returned non-JSON response.' };
   } catch (err) {
-    // If network error, offline, or host unreachable
     if (fallbackFn) {
       return await fallbackFn();
     }
@@ -81,11 +85,31 @@ async function safeRequest(endpoint, options = {}, fallbackFn = null) {
 }
 
 export const api = {
+  // Production Backend Connectivity Check
+  async checkBackendStatus() {
+    try {
+      const res = await fetch(`${API_BASE}/health`, {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache'
+        }
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (data && (data.status === 'healthy' || data.success)) {
+          return { isOnline: true, isRealBackend: true, data };
+        }
+      }
+    } catch (e) {}
+    return { isOnline: false, isRealBackend: false };
+  },
+
   // Public Endpoints
   async getHealth() {
     return safeRequest('/health', {}, () => ({
       success: true,
-      message: 'Alma Signature Boutique API Online (Client Demo Mode)',
+      message: 'Alma Signature Boutique Frontend Online (Decoupled Mode)',
       timestamp: new Date().toISOString()
     }));
   },
@@ -114,7 +138,9 @@ export const api = {
     const queryString = query.toString() ? `?${query.toString()}` : '';
 
     return safeRequest(`/products${queryString}`, {}, () => {
-      let list = getStoredProducts();
+      // Offline fallback: Use the official verified master catalog
+      // This ensures all visitors and sessions see the exact same catalog
+      let list = [...INITIAL_PRODUCTS];
 
       // Category filter
       if (params.category && params.category !== 'all') {
@@ -155,7 +181,7 @@ export const api = {
 
   async getProduct(slugOrId) {
     return safeRequest(`/products/${slugOrId}`, {}, () => {
-      const list = getStoredProducts();
+      const list = [...INITIAL_PRODUCTS];
       const isId = !isNaN(slugOrId);
       const prod = list.find(p => isId ? String(p.id) === String(slugOrId) : p.slug === slugOrId);
 
@@ -498,11 +524,11 @@ export const api = {
       `/admin/products${queryString}`,
       { headers: { 'Authorization': `Bearer ${token}` } },
       () => {
-        const prods = getStoredProducts();
         return {
           success: true,
-          message: 'Products retrieved for admin',
-          data: prods
+          isBackendOffline: true,
+          message: 'Catalog loaded in offline read-only mode (No live PHP/MySQL backend connected)',
+          data: [...INITIAL_PRODUCTS]
         };
       }
     );
@@ -523,19 +549,10 @@ export const api = {
         body: formData
       },
       () => {
-        // In client demo mode, create a local blob URL for instant preview
-        let previewUrl = '/uploads/executive.jpg';
-        try {
-          previewUrl = URL.createObjectURL(file);
-        } catch (e) {}
-
         return {
-          success: true,
-          message: 'Image uploaded successfully (Client Demo Mode).',
-          data: {
-            filename: file.name || 'custom-flacon.jpg',
-            url: previewUrl
-          }
+          success: false,
+          isBackendOffline: true,
+          message: 'Cloud Storage Disconnected: Bottle image cannot be uploaded to production without an active backend server.'
         };
       }
     );
@@ -554,45 +571,10 @@ export const api = {
         body: JSON.stringify(productData)
       },
       () => {
-        const prods = getStoredProducts();
-        const newId = prods.length > 0 ? Math.max(...prods.map(p => Number(p.id) || 0)) + 1 : 1;
-
-        // Match category name
-        const catMap = { 1: 'Premium', 2: 'Classic', 3: 'Men', 4: 'Women', 5: 'Unisex' };
-        const primaryCat = catMap[productData.category_id] || 'Premium';
-
-        const newProd = {
-          id: newId,
-          title: productData.title || productData.name,
-          name: productData.name || productData.title,
-          slug: productData.slug || (productData.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-          sku: productData.sku || `ALMA-${newId}`,
-          regular_price: Number(productData.regular_price) || 0,
-          sale_price: productData.sale_price ? Number(productData.sale_price) : null,
-          price: productData.sale_price ? Number(productData.sale_price) : Number(productData.regular_price) || 0,
-          stock_quantity: Number(productData.stock_quantity) || 0,
-          stock_status: productData.stock_status || (Number(productData.stock_quantity) > 0 ? 'instock' : 'outofstock'),
-          thumbnail: productData.thumbnail || productData.image || 'executive.jpg',
-          image: productData.image || productData.thumbnail || 'executive.jpg',
-          image_url: `/uploads/${productData.thumbnail || productData.image || 'executive.jpg'}`,
-          is_featured: Boolean(productData.is_featured),
-          concentration: productData.concentration || 'Extrait de Parfum',
-          volume: productData.volume || '50ml / 1.7 fl oz',
-          short_desc: productData.short_desc || productData.short_description || '',
-          description: productData.description || '',
-          top_notes: productData.top_notes || '',
-          heart_notes: productData.heart_notes || '',
-          base_notes: productData.base_notes || '',
-          categories: [primaryCat],
-          category_slugs: [primaryCat.toLowerCase()]
-        };
-
-        saveStoredProducts([newProd, ...prods]);
-
         return {
-          success: true,
-          message: 'Product created successfully',
-          data: { id: newId }
+          success: false,
+          isBackendOffline: true,
+          message: 'Production Database Offline: Fragrance cannot be published to clients because no live PHP/MySQL backend is connected. To synchronize products across all devices, deploy the backend and configure VITE_API_BASE_URL.'
         };
       }
     );
@@ -611,32 +593,11 @@ export const api = {
         body: JSON.stringify(productData)
       },
       () => {
-        const prods = getStoredProducts().map(p => {
-          if (String(p.id) === String(id)) {
-            const updated = { ...p, ...productData };
-            if (productData.name) {
-              updated.title = productData.name;
-              updated.name = productData.name;
-            }
-            if (productData.regular_price !== undefined) {
-              const reg = Number(productData.regular_price);
-              const sale = productData.sale_price ? Number(productData.sale_price) : null;
-              updated.regular_price = reg;
-              updated.sale_price = sale;
-              updated.price = sale !== null ? sale : reg;
-            }
-            if (productData.image) {
-              updated.thumbnail = productData.image;
-              updated.image = productData.image;
-              updated.image_url = `/uploads/${productData.image}`;
-            }
-            return updated;
-          }
-          return p;
-        });
-
-        saveStoredProducts(prods);
-        return { success: true, message: `Product #${id} updated successfully.` };
+        return {
+          success: false,
+          isBackendOffline: true,
+          message: `Production Database Offline: Fragrance #${id} could NOT be updated on the live website. Changes require an active production PHP/MySQL database (VITE_API_BASE_URL).`
+        };
       }
     );
   },
@@ -650,9 +611,11 @@ export const api = {
         headers: { 'Authorization': `Bearer ${token}` }
       },
       () => {
-        const prods = getStoredProducts().filter(p => String(p.id) !== String(id));
-        saveStoredProducts(prods);
-        return { success: true, message: `Product #${id} deleted successfully.` };
+        return {
+          success: false,
+          isBackendOffline: true,
+          message: `Production Database Offline: Fragrance #${id} could NOT be deleted from the live website. Deletion requires an active PHP/MySQL backend.`
+        };
       }
     );
   },
