@@ -889,7 +889,7 @@ export default function AdminProducts() {
                     : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
-                4. Olfactory Pyramid &amp; Story
+                4. Fragrance Notes &amp; Story
               </button>
             </div>
 

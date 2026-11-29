@@ -73,15 +73,20 @@ class Product {
         $db = Database::getConnection();
         $isId = is_numeric($identifier);
         
+        $clean = strtolower(trim($identifier));
         $sql = "SELECT p.*, GROUP_CONCAT(c.slug) as category_slugs, GROUP_CONCAT(c.name) as category_names 
                 FROM products p 
                 LEFT JOIN product_category pc ON p.id = pc.product_id 
                 LEFT JOIN categories c ON pc.category_id = c.id 
-                WHERE " . ($isId ? "p.id = :id" : "p.slug = :slug") . " 
+                WHERE " . ($isId ? "p.id = :id" : "(p.slug = :slug OR p.slug LIKE :slug_prefix OR LOWER(p.title) = :title)") . " 
                 GROUP BY p.id LIMIT 1";
                 
         $stmt = $db->prepare($sql);
-        $stmt->execute($isId ? [':id' => $identifier] : [':slug' => $identifier]);
+        $stmt->execute($isId ? [':id' => $identifier] : [
+            ':slug' => $clean,
+            ':slug_prefix' => $clean . '-%',
+            ':title' => $clean
+        ]);
         $p = $stmt->fetch();
         
         if (!$p) return null;

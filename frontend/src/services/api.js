@@ -183,7 +183,15 @@ export const api = {
     return safeRequest(`/products/${slugOrId}`, {}, () => {
       const list = [...INITIAL_PRODUCTS];
       const isId = !isNaN(slugOrId);
-      const prod = list.find(p => isId ? String(p.id) === String(slugOrId) : p.slug === slugOrId);
+      const cleanSlug = String(slugOrId).toLowerCase().trim();
+      const prod = list.find(p => {
+        if (isId && String(p.id) === String(slugOrId)) return true;
+        if (p.slug === cleanSlug) return true;
+        if (p.slug.startsWith(cleanSlug + '-')) return true;
+        if ((p.title || '').toLowerCase() === cleanSlug) return true;
+        if ((p.name || '').toLowerCase() === cleanSlug) return true;
+        return false;
+      });
 
       if (!prod) {
         return { success: false, message: 'Product not found', data: null };
@@ -218,19 +226,27 @@ export const api = {
       },
       () => {
         const orderNumber = `ALMA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-        const totalAmount = items.reduce((sum, item) => sum + (Number(item.price) * (item.quantity || 1)), 0);
+        const subtotal = items.reduce((sum, item) => sum + (Number(item.price) * (item.quantity || 1)), 0);
+        const city = orderData.city || 'Karachi';
+        const isKarachi = city.toLowerCase() === 'karachi';
+        const deliveryFee = isKarachi ? 0 : 250;
+        const totalAmount = subtotal + deliveryFee;
+        const customerName = orderData.customer_name || `${orderData.first_name || ''} ${orderData.last_name || ''}`.trim() || 'Valued Patron';
 
         const newOrder = {
           id: Date.now(),
           order_number: orderNumber,
-          customer_name: `${orderData.first_name || ''} ${orderData.last_name || ''}`.trim() || 'Valued Patron',
-          customer_email: orderData.email || 'customer@example.com',
-          customer_phone: orderData.phone || '',
+          customer_name: customerName,
+          customer_email: orderData.customer_email || orderData.email || 'customer@example.com',
+          customer_phone: orderData.customer_phone || orderData.phone || '',
+          shipping_address: orderData.shipping_address || '',
+          city: city,
+          subtotal: subtotal,
+          delivery_fee: deliveryFee,
           total_amount: totalAmount,
           payment_method: orderData.payment_method || 'cod',
           order_status: 'pending',
           payment_status: orderData.payment_method === 'cod' ? 'pending' : 'awaiting_transfer',
-          city: orderData.city || 'Karachi',
           created_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
           items: items
         };
@@ -241,11 +257,7 @@ export const api = {
         return {
           success: true,
           message: 'Order placed successfully (Client Demo Mode).',
-          data: {
-            order_number: orderNumber,
-            total_amount: totalAmount,
-            status: 'pending'
-          }
+          data: newOrder
         };
       }
     );

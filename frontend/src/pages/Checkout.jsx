@@ -44,18 +44,22 @@ export const Checkout = () => {
     // Validations
     if (!formData.customer_name.trim()) {
       setError('Please provide your full recipient name.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (!formData.customer_phone.trim()) {
       setError('Please provide an active mobile contact number (e.g. 0336 3468045).');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (!formData.shipping_address.trim()) {
       setError('Please enter your complete physical delivery street address.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (!formData.city) {
       setError('Please select your destination city in Pakistan.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -81,9 +85,11 @@ export const Checkout = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else {
         setError(res.message || 'Failed to place order. Please review your details.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     } catch (err) {
       setError('Network communication error while contacting order server.');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setLoading(false);
     }

@@ -121,8 +121,8 @@ export const Navbar = () => {
           {/* Cart Drawer Trigger */}
           <button
             onClick={() => setIsCartOpen(true)}
-            aria-label={`Shopping Bag (${totalItems} items)`}
-            title={`Shopping Bag (${totalItems} items)`}
+            aria-label={`Shopping Bag (${totalItems} ${totalItems === 1 ? 'item' : 'items'})`}
+            title={`Shopping Bag (${totalItems} ${totalItems === 1 ? 'item' : 'items'})`}
             className="relative p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
           >
             <FiShoppingBag className="w-5 h-5" />

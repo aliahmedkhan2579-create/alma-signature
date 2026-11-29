@@ -90,7 +90,7 @@ export const Collections = () => {
   ];
 
   const classicPerfumes = [
-    { name: 'Blue Secrets', img: blueSecretsWebp, tag: 'Aquatic Citrus' },
+    { name: 'Blue Secret', img: blueSecretsWebp, tag: 'Aquatic Citrus' },
     { name: 'Dream Night', img: dreamNightWebp, tag: 'Velvet Florals' },
     { name: 'Mauve', img: mauveWebp, tag: 'Gentle Powder Accord' },
     { name: 'Senorita', img: senoritaWebp, tag: 'Radiant Fruity Amber' }
@@ -300,9 +300,9 @@ export const Collections = () => {
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
                 <FlaconCard3D
                   img={blueSecretsWebp}
-                  alt="Classic Collection Showcase: Blue Secrets Extrait de Parfum"
+                  alt="Classic Collection Showcase: Blue Secret Extrait de Parfum"
                   tierTitle="Artisan Parfumerie"
-                  fragrances="Blue Secrets · Mauve · Dream Night · Senorita"
+                  fragrances="Blue Secret · Mauve · Dream Night · Senorita"
                   isPremium={false}
                 />
               </div>

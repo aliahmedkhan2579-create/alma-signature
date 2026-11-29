@@ -64,7 +64,7 @@ export const CartDrawer = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
             <FiShoppingBag style={{ color: 'var(--color-gold)', fontSize: '1.2rem' }} />
             <h3 style={{ fontSize: '1.1rem', textTransform: 'uppercase' }}>Your Cart</h3>
-            <span className="badge-gold">{cart.length} items</span>
+            <span className="badge-gold">{cart.length} {cart.length === 1 ? 'item' : 'items'}</span>
           </div>
           <button
             onClick={() => setIsCartOpen(false)}
@@ -98,7 +98,7 @@ export const CartDrawer = () => {
         <div style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '1.25rem 1.5rem',
+          padding: '1.25rem 1.5rem 2.5rem',
           display: 'flex',
           flexDirection: 'column',
           gap: '1rem'
