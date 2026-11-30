@@ -19,6 +19,7 @@ import ForgotPassword from './pages/ForgotPassword';
 import MyAccount from './pages/MyAccount';
 import AboutUs from './pages/AboutUs';
 import ContactUs from './pages/ContactUs';
+import Reviews from './pages/Reviews';
 import ShippingPolicy from './pages/ShippingPolicy';
 import ReturnRefundPolicy from './pages/ReturnRefundPolicy';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -55,6 +56,9 @@ export default function App() {
 
               {/* Product Details */}
               <Route path="/product/:slug" element={<ProductDetails />} />
+
+              {/* Public Customer Reviews */}
+              <Route path="/reviews" element={<Reviews />} />
 
               {/* Commerce Flows */}
               <Route path="/cart" element={<Cart />} />

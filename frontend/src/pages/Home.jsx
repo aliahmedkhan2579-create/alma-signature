@@ -5,6 +5,7 @@ import { ProductCard } from '../components/ProductCard';
 import { api } from '../services/api';
 import { use3DTilt } from '../hooks/use3DTilt';
 import { FiArrowRight, FiAward, FiShield, FiStar, FiCheck } from 'react-icons/fi';
+import { HomeReviews } from '../components/HomeReviews';
 import craftShowcaseWebp from '../assets/royal-vale.webp';
 import craftShowcaseJpg from '../assets/royal-vale.jpg';
 
@@ -221,6 +222,9 @@ export const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* 5. Customer Reviews & Submission Showcase */}
+      <HomeReviews />
     </div>
   );
 };

@@ -29,6 +29,7 @@ export const Navbar = () => {
     { label: 'Premium', path: '/collection/premium', highlight: true },
     { label: 'Classic', path: '/collection/classic' },
     { label: 'Collections', path: '/collections' },
+    { label: 'Reviews', path: '/reviews' },
     { label: 'About', path: '/about' },
     { label: 'Contact', path: '/contact' }
   ];

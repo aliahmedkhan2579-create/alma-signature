@@ -79,6 +79,7 @@ export const Footer = () => {
             </h4>
             <ul className="space-y-2.5">
               <li><Link to="/about" className="hover:text-luxury-gold transition-colors">Our Maison Story</Link></li>
+              <li><Link to="/reviews" className="hover:text-luxury-gold transition-colors text-yellow-400 font-medium">Client Reviews (Patron Impressions)</Link></li>
               <li><Link to="/contact" className="hover:text-luxury-gold transition-colors">Concierge Consultation</Link></li>
               <li><Link to="/shipping-policy" className="hover:text-luxury-gold transition-colors">Shipping &amp; Delivery Policy</Link></li>
               <li><Link to="/return-policy" className="hover:text-luxury-gold transition-colors">15-Day Return Guarantee</Link></li>
