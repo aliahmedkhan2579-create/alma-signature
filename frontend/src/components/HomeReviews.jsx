@@ -56,11 +56,11 @@ export const HomeReviews = () => {
     setErrorMessage('');
 
     if (!customerName.trim()) {
-      setErrorMessage('Please enter your name / apna naam darj karein.');
+      setErrorMessage('Please enter your name.');
       return;
     }
     if (!comment.trim()) {
-      setErrorMessage('Please share your review / apna review likhein.');
+      setErrorMessage('Please share your olfactory review.');
       return;
     }
 
@@ -151,7 +151,7 @@ export const HomeReviews = () => {
               className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-500 transition-all shadow-lg active:scale-95"
             >
               <FiEdit3 className="w-4 h-4" />
-              <span>Send Your Review / Review Bhejein</span>
+              <span>Submit Your Review</span>
             </button>
           </div>
         </div>
@@ -267,7 +267,7 @@ export const HomeReviews = () => {
                   Share Your Olfactory Impression
                 </span>
                 <h3 className="font-serif text-2xl text-white">
-                  Send Your Review / Apna Review Bhejein
+                  Share Your Olfactory Review
                 </h3>
                 <p className="text-zinc-400 text-xs mt-1">
                   Your feedback helps connoisseurs choose their signature scent. Published directly on the store.
@@ -279,7 +279,7 @@ export const HomeReviews = () => {
                   <FiCheckCircle className="w-12 h-12 text-green-400 mx-auto" />
                   <h4 className="text-green-300 font-serif text-lg">Thank You for Your Review!</h4>
                   <p className="text-green-200/80 text-xs">
-                    Aapka review successfully submit ho chuka hai aur live display ho gaya hai.
+                    Your review has been successfully submitted and published live.
                   </p>
                 </div>
               ) : (
@@ -387,7 +387,7 @@ export const HomeReviews = () => {
                   {/* Comment */}
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-                      Your Olfactory Review / Apna Feedback Likhein *
+                      Your Olfactory Review &amp; Longevity *
                     </label>
                     <textarea
                       required
