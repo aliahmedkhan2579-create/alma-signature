@@ -112,11 +112,12 @@ export const HeroSection = () => {
 
         {/* Right Restored Product Card Showcase */}
         <div className="lg:col-span-5 flex justify-center relative w-full">
-          <div
+          <Link
+            to="/product/executive"
             ref={ref}
             style={style}
             {...bind}
-            className={`relative w-full max-w-md aspect-[4/5] bg-gradient-to-b from-[#181818] via-[#101010] to-[#080808] border rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between shadow-2xl transition-all duration-300 transform-gpu group overflow-hidden ${
+            className={`relative w-full max-w-md aspect-[4/5] bg-gradient-to-b from-[#181818] via-[#101010] to-[#080808] border rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between shadow-2xl transition-all duration-300 transform-gpu group overflow-hidden cursor-pointer ${
               isHovered
                 ? 'border-luxury-gold/70 shadow-2xl shadow-yellow-950/30'
                 : 'border-luxury-gold/40 shadow-black/80'
@@ -166,15 +167,15 @@ export const HeroSection = () => {
                 </span>
               </div>
               <div className="text-right">
-                <span className="font-mono text-white font-bold text-sm sm:text-base block">
-                  Rs. 9,500
-                </span>
-                <span className="text-[10px] text-luxury-gold/90 font-medium tracking-wider uppercase">
+                <span className="text-[11px] text-luxury-gold font-medium tracking-widest uppercase block">
                   Haute Parfumerie
+                </span>
+                <span className="text-[10px] text-zinc-400 font-light block">
+                  Extrait de Parfum
                 </span>
               </div>
             </div>
-          </div>
+          </Link>
         </div>
       </div>
     </section>
