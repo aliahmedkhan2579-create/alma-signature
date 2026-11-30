@@ -43,6 +43,7 @@ export default function AdminLayout() {
     { label: 'Overview', path: '/admin', end: true, icon: '📊' },
     { label: 'Orders', path: '/admin/orders', icon: '📦' },
     { label: 'Products', path: '/admin/products', icon: '✨' },
+    { label: 'Reviews', path: '/admin/reviews', icon: '⭐' },
     { label: 'Returns', path: '/admin/returns', icon: '🔄' },
     { label: 'Customers', path: '/admin/customers', icon: '👥' },
     { label: 'Settings', path: '/admin/settings', icon: '⚙️' },

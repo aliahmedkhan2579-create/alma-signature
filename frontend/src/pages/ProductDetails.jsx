@@ -4,6 +4,7 @@ import { api } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { use3DTilt } from '../hooks/use3DTilt';
 import { FiShoppingBag, FiTruck, FiShield, FiRotateCcw, FiPlus, FiMinus, FiArrowLeft, FiZoomIn, FiX, FiCheckCircle } from 'react-icons/fi';
+import ProductReviews from '../components/ProductReviews';
 
 export const ProductDetails = () => {
   const { slug } = useParams();
@@ -363,6 +364,9 @@ export const ProductDetails = () => {
           </div>
         )}
       </div>
+
+      {/* Verified Client Reviews & Olfactory Impressions */}
+      <ProductReviews product={product} />
 
       {/* Interactive High Resolution Zoom Modal */}
       {zoomOpen && (

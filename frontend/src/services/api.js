@@ -6,7 +6,8 @@ import {
   INITIAL_CATEGORIES,
   DEMO_ADMIN_USER,
   DEMO_STATS,
-  DEMO_SETTINGS
+  DEMO_SETTINGS,
+  INITIAL_REVIEWS
 } from './mockData';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 
@@ -894,5 +895,117 @@ export const api = {
         message: `Return request #${id} status updated to ${status}.`
       })
     );
+  },
+
+  // Reviews (Public Storefront)
+  async getReviews(productSlug = null) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        let query = supabase
+          .from('reviews')
+          .select('*')
+          .eq('status', 'approved')
+          .order('created_at', { ascending: false });
+        if (productSlug) {
+          query = query.eq('product_slug', productSlug);
+        }
+        const { data, error } = await query;
+        if (!error && Array.isArray(data)) {
+          return { success: true, data };
+        }
+      } catch (e) {
+        console.warn('Supabase getReviews failed, using fallback:', e);
+      }
+    }
+    const filtered = productSlug
+      ? INITIAL_REVIEWS.filter(r => r.product_slug === productSlug && r.status === 'approved')
+      : INITIAL_REVIEWS.filter(r => r.status === 'approved');
+    return { success: true, data: filtered };
+  },
+
+  async addReview(reviewData) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const payload = {
+          product_slug: reviewData.product_slug,
+          customer_name: reviewData.customer_name.trim(),
+          customer_email: reviewData.customer_email?.trim() || null,
+          rating: Number(reviewData.rating) || 5,
+          review_title: reviewData.review_title?.trim() || null,
+          comment: reviewData.comment.trim(),
+          status: 'approved'
+        };
+        const { data, error } = await supabase
+          .from('reviews')
+          .insert([payload])
+          .select();
+        if (!error && data && data.length > 0) {
+          return { success: true, message: 'Thank you! Your olfactory impression has been published.', data: data[0] };
+        }
+        return { success: false, message: error?.message || 'Could not submit review.' };
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+    return {
+      success: true,
+      message: 'Thank you! Your review has been submitted.',
+      data: { id: Date.now(), ...reviewData, status: 'approved', created_at: new Date().toISOString() }
+    };
+  },
+
+  // Reviews (Admin Console Management)
+  async getAdminReviews() {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('reviews')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (!error && Array.isArray(data)) {
+          return { success: true, data };
+        }
+      } catch (e) {
+        console.warn('Supabase getAdminReviews failed:', e);
+      }
+    }
+    return { success: true, data: [...INITIAL_REVIEWS] };
+  },
+
+  async deleteReview(id) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase
+          .from('reviews')
+          .delete()
+          .eq('id', id);
+        if (!error) {
+          return { success: true, message: `Review #${id} permanently removed.` };
+        }
+        return { success: false, message: error?.message || 'Failed to remove review.' };
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+    return { success: true, message: `Review #${id} removed.` };
+  },
+
+  async updateReviewStatus(id, status) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('reviews')
+          .update({ status })
+          .eq('id', id)
+          .select();
+        if (!error) {
+          return { success: true, message: `Review #${id} marked as ${status}.`, data: data?.[0] };
+        }
+        return { success: false, message: error?.message || 'Failed to update review status.' };
+      } catch (e) {
+        return { success: false, message: e.message };
+      }
+    }
+    return { success: true, message: `Review #${id} status updated.` };
   }
 };

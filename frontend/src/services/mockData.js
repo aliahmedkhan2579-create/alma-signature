@@ -314,3 +314,50 @@ export const DEMO_SETTINGS = {
   bank_account_number: "0102030405060708",
   bank_iban: "PK36MEZN0001020304050607"
 };
+
+export const INITIAL_REVIEWS = [
+  {
+    id: 1,
+    product_slug: "casaroma-extrait-de-parfum",
+    customer_name: "Bilal Tariq",
+    customer_email: "bilal.tariq@gmail.com",
+    rating: 5,
+    review_title: "Exquisite Saffron & Oud Blend",
+    comment: "Casaroma exceeded all my expectations. The saffron opening is rich and royal, and the dry-down lasts well over 10 hours on fabric. Easily on par with international niche houses.",
+    status: "approved",
+    created_at: "2026-11-28T14:30:00Z"
+  },
+  {
+    id: 2,
+    product_slug: "executive-extrait-de-parfum",
+    customer_name: "Hammad Raza",
+    customer_email: "hammad.raza@live.com",
+    rating: 5,
+    review_title: "The Ultimate Boardroom Signature",
+    comment: "Crisp bergamot balanced with smoky cedar and aged oud. I wear this to corporate meetings and consistently receive compliments. It commands presence without being overpowering.",
+    status: "approved",
+    created_at: "2026-11-28T18:15:00Z"
+  },
+  {
+    id: 3,
+    product_slug: "dream-night-extrait-de-parfum",
+    customer_name: "Ayesha & Daniyal",
+    customer_email: "ayesha.daniyal@outlook.com",
+    rating: 5,
+    review_title: "Intoxicating & Sensual Aura",
+    comment: "Ordered this for our anniversary. The blend of velvety black plum and night-blooming jasmine with the oud base creates such a seductive scent trail. Absolutely love it.",
+    status: "approved",
+    created_at: "2026-11-29T09:45:00Z"
+  },
+  {
+    id: 4,
+    product_slug: "mauve-extrait-de-parfum",
+    customer_name: "Sarah Khan",
+    customer_email: "sarah.k@gmail.com",
+    rating: 5,
+    review_title: "Graceful and Long Lasting",
+    comment: "Soft powdery floral notes that feel so elegant. Perfect for daily office wear and evening gatherings. Does not cause headaches like cheap synthetic perfumes.",
+    status: "approved",
+    created_at: "2026-11-29T12:20:00Z"
+  }
+];
