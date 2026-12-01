@@ -60,22 +60,20 @@ export const HeroSection = () => {
             </div>
           </div>
 
-          {/* Hero Heading */}
-          <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl text-white font-normal leading-[1.08] tracking-tight">
-            Discover the <br />
-            <span className="text-gradient font-medium italic">Art of Fragrance</span>
-          </h1>
+          {/* Hero Messaging */}
+          <div className="space-y-4">
+            <span className="text-luxury-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] block">
+              YOUR SEARCH ENDS HERE.
+            </span>
+            <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-bold leading-[1.12] tracking-tight">
+              Exceptional Fragrance. Remarkable Lasting.
+            </h1>
+            <p className="text-luxury-gold/90 text-base sm:text-lg lg:text-xl font-light tracking-wide">
+              Try it once. Experience the difference.
+            </p>
+          </div>
 
-          {/* Exact Supporting Tagline */}
-          <p className="text-zinc-200 text-sm sm:text-base lg:text-lg leading-relaxed max-w-xl font-light">
-            Crafted with 100% Pure Imported Perfume Oils for a Lasting Impression.
-          </p>
-
-          <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-xl">
-            Each creation is formulated at pure Extrait de Parfum concentration to deliver enduring sillage, intimate projection, and regal distinction across Pakistan.
-          </p>
-
-          {/* Call to Action Buttons */}
+          {/* Call to Action Button */}
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <Link
               to="/shop"
@@ -83,13 +81,6 @@ export const HeroSection = () => {
             >
               <span>Explore Our Collection</span>
               <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-            
-            <Link
-              to="/about"
-              className="px-8 py-4 border border-luxury-gold/40 bg-luxury-black/70 backdrop-blur-md text-zinc-200 font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:border-luxury-gold hover:text-luxury-gold transition-all"
-            >
-              Discover Alma Signature
             </Link>
           </div>
 
