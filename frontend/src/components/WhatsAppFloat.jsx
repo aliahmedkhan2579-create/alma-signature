@@ -50,48 +50,23 @@ export const WhatsAppFloat = () => {
     currentUrl
   ]);
 
-  // Dynamic concise CTA label based on current state
-  let ctaLabel = 'Chat on WhatsApp';
-  if (totalItems > 0) {
-    ctaLabel = `Send Bag (${totalItems}) to WhatsApp`;
-  } else if (activeProductInfo?.product) {
-    const rawName = activeProductInfo.product.title || activeProductInfo.product.name || 'Perfume';
-    const shortName = rawName.replace(/^Alma Signature\s*[–-]\s*/i, '');
-    ctaLabel = `Order ${shortName} on WhatsApp`;
-  }
-
   return (
-    <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-40 flex flex-col items-end gap-2">
+    <div className="fixed right-4 bottom-5 sm:right-6 sm:bottom-6 z-40">
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         data-testid="whatsapp-side-button"
-        aria-label={`Connect on WhatsApp (${WHATSAPP_DISPLAY_PHONE}) with automatic order details`}
-        title={`Instant WhatsApp Concierge (${WHATSAPP_DISPLAY_PHONE}) — Automatically transfers your fragrance & details`}
-        className="group relative flex items-center gap-2.5 bg-gradient-to-r from-[#25D366] to-[#128C7E] text-white pl-3.5 pr-4 sm:pl-4 sm:pr-5 py-3 rounded-full shadow-[0_8px_30px_rgba(37,211,102,0.45)] border border-emerald-300/40 hover:border-luxury-gold hover:scale-[1.03] active:scale-95 transition-all duration-300"
+        aria-label={`Chat or Order on WhatsApp (${WHATSAPP_DISPLAY_PHONE})`}
+        title={`Order or Chat on WhatsApp (${WHATSAPP_DISPLAY_PHONE})`}
+        className="group relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white flex items-center justify-center shadow-[0_6px_24px_rgba(37,211,102,0.45)] border border-emerald-300/50 hover:border-luxury-gold hover:scale-110 active:scale-95 transition-all duration-300"
       >
-        {/* Subtle live pulse ring */}
-        <span className="absolute -top-0.5 -right-0.5 flex h-3 w-3">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-75" />
-          <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-300 border border-black/40" />
-        </span>
-
-        <FaWhatsapp className="w-6 h-6 sm:w-6 sm:h-6 flex-shrink-0 drop-shadow-sm" aria-hidden="true" />
-
-        <div className="hidden sm:flex flex-col leading-tight text-left">
-          <span className="text-[11px] font-bold uppercase tracking-wider">
-            {ctaLabel}
+        <FaWhatsapp className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" aria-hidden="true" />
+        {totalItems > 0 && (
+          <span className="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-luxury-gold text-luxury-black text-[10px] font-bold flex items-center justify-center border border-black shadow">
+            {totalItems}
           </span>
-          <span className="text-[10px] text-emerald-50/90 font-medium">
-            Auto-sends details · {WHATSAPP_DISPLAY_PHONE}
-          </span>
-        </div>
-
-        {/* Mobile concise badge */}
-        <span className="sm:hidden text-[11px] font-bold uppercase tracking-wider">
-          WhatsApp{totalItems > 0 ? ` (${totalItems})` : ''}
-        </span>
+        )}
       </a>
     </div>
   );
