@@ -1,7 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiX, FiTrash2, FiPlus, FiMinus, FiShoppingBag, FiTruck } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
@@ -21,8 +24,10 @@ export const CartDrawer = () => {
     grandTotal,
     selectedCity,
     setSelectedCity,
-    isKarachi
+    isKarachi,
+    checkoutInfo
   } = useCart();
+  const { user } = useAuth();
 
   if (!isCartOpen) return null;
 
@@ -253,6 +258,24 @@ export const CartDrawer = () => {
               >
                 Proceed to Checkout
               </Link>
+              <a
+                href={buildWhatsAppUrl({
+                  cart,
+                  subtotal,
+                  deliveryFee,
+                  grandTotal,
+                  selectedCity,
+                  user,
+                  checkoutInfo,
+                  currentUrl: typeof window !== 'undefined' ? window.location.href : ''
+                })}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 bg-[#25D366]/15 border border-[#25D366]/60 text-[#25D366] hover:bg-[#25D366] hover:text-white rounded text-xs font-semibold uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+              >
+                <FaWhatsapp className="w-4 h-4" />
+                <span>Order Cart on WhatsApp</span>
+              </a>
               <Link
                 to="/cart"
                 onClick={() => setIsCartOpen(false)}

@@ -14,6 +14,8 @@ export const CartProvider = ({ children }) => {
 
   const [selectedCity, setSelectedCity] = useState('Karachi');
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [activeProductInfo, setActiveProductInfo] = useState(null);
+  const [checkoutInfo, setCheckoutInfo] = useState(null);
 
   useEffect(() => {
     try {
@@ -94,7 +96,11 @@ export const CartProvider = ({ children }) => {
         setSelectedCity,
         isKarachi,
         isCartOpen,
-        setIsCartOpen
+        setIsCartOpen,
+        activeProductInfo,
+        setActiveProductInfo,
+        checkoutInfo,
+        setCheckoutInfo
       }}
     >
       {children}

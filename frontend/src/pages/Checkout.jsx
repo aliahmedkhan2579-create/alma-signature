@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { FiCheckCircle, FiAlertCircle, FiTruck, FiShield, FiLock, FiPrinter, FiHome } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
@@ -12,7 +14,7 @@ const PAKISTANI_CITIES = [
 ];
 
 export const Checkout = () => {
-  const { cart, subtotal, deliveryFee, grandTotal, clearCart, selectedCity, setSelectedCity, isKarachi } = useCart();
+  const { cart, subtotal, deliveryFee, grandTotal, clearCart, selectedCity, setSelectedCity, isKarachi, setCheckoutInfo } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -31,6 +33,12 @@ export const Checkout = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [completedOrder, setCompletedOrder] = useState(null);
+
+  // Keep side WhatsApp widget automatically synced with checkout customer & delivery inputs
+  useEffect(() => {
+    setCheckoutInfo(formData);
+    return () => setCheckoutInfo(null);
+  }, [formData, setCheckoutInfo]);
 
   const handleCityChange = (city) => {
     setFormData((prev) => ({ ...prev, city }));
@@ -468,6 +476,25 @@ export const Checkout = () => {
           >
             <FiLock /> {loading ? 'Processing Order...' : `Confirm & Place Order (Rs. ${grandTotal.toLocaleString()})`}
           </button>
+
+          <a
+            href={buildWhatsAppUrl({
+              cart,
+              subtotal,
+              deliveryFee,
+              grandTotal,
+              selectedCity: formData.city || selectedCity,
+              user,
+              checkoutInfo: formData,
+              currentUrl: typeof window !== 'undefined' ? window.location.href : ''
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 w-full py-3 px-4 bg-[#25D366]/15 border border-[#25D366]/60 text-[#25D366] hover:bg-[#25D366] hover:text-white rounded text-xs font-semibold uppercase tracking-widest transition-all flex items-center justify-center gap-2"
+          >
+            <FaWhatsapp className="w-4 h-4" />
+            <span>Send Complete Order Details to WhatsApp</span>
+          </a>
         </div>
       </form>
     </div>

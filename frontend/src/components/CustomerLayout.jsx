@@ -5,6 +5,7 @@ import Navbar from './Navbar';
 import CartDrawer from './CartDrawer';
 import Footer from './Footer';
 import LuxuryLoader from './LuxuryLoader';
+import WhatsAppFloat from './WhatsAppFloat';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -26,6 +27,7 @@ export default function CustomerLayout() {
         <Outlet />
       </main>
       <Footer />
+      <WhatsAppFloat />
     </div>
   );
 }

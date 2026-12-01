@@ -2,14 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { use3DTilt } from '../hooks/use3DTilt';
 import { FiShoppingBag, FiTruck, FiShield, FiRotateCcw, FiPlus, FiMinus, FiArrowLeft, FiZoomIn, FiX, FiCheckCircle } from 'react-icons/fi';
+import { FaWhatsapp } from 'react-icons/fa';
 import ProductReviews from '../components/ProductReviews';
+import { buildWhatsAppUrl } from '../utils/whatsapp';
 
 export const ProductDetails = () => {
   const { slug } = useParams();
   const navigate = useNavigate();
-  const { addToCart, setIsCartOpen } = useCart();
+  const { addToCart, setIsCartOpen, setActiveProductInfo, selectedCity } = useCart();
+  const { user } = useAuth();
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -47,6 +51,14 @@ export const ProductDetails = () => {
     fetchProduct();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [slug]);
+
+  // Keep side WhatsApp widget synced with current fragrance & quantity
+  useEffect(() => {
+    if (product) {
+      setActiveProductInfo({ product, quantity });
+    }
+    return () => setActiveProductInfo(null);
+  }, [product, quantity, setActiveProductInfo]);
 
   if (loading) {
     return (
@@ -250,6 +262,21 @@ export const ProductDetails = () => {
                 Instant Checkout
               </button>
             </div>
+
+            <a
+              href={buildWhatsAppUrl({
+                activeProductInfo: { product, quantity },
+                selectedCity,
+                user,
+                currentUrl: typeof window !== 'undefined' ? window.location.href : ''
+              })}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3.5 bg-[#25D366]/15 border border-[#25D366]/60 text-[#25D366] hover:bg-[#25D366] hover:text-white rounded-lg text-xs font-semibold uppercase tracking-widest transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+            >
+              <FaWhatsapp className="w-4 h-4" />
+              <span>Order Directly on WhatsApp (Auto-Fill Details)</span>
+            </a>
           </div>
 
           {/* Delivery & Assurance Pills */}
