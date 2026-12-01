@@ -10,9 +10,11 @@ export const AnnouncementBar = () => {
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-y-1.5 gap-x-4">
         {/* Delivery Benefit */}
         <div className="flex items-center gap-2 whitespace-nowrap">
-          <FiTruck className="text-luxury-gold flex-shrink-0 w-3.5 h-3.5" aria-hidden="true" />
+          <FiTruck className="text-red-500 flex-shrink-0 w-3.5 h-3.5" aria-hidden="true" />
           <span>
-            <strong className="text-white font-medium">Free Delivery in Karachi</strong>
+            <strong className="bg-red-600 text-white font-semibold px-2 py-0.5 rounded shadow-sm shadow-red-900/40">
+              Free Delivery in Karachi
+            </strong>
             <span className="text-zinc-600 mx-2">|</span>
             <span className="text-zinc-400">Flat Rs. 250 Nationwide</span>
           </span>
