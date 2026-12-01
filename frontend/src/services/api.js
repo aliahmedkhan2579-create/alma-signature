@@ -57,6 +57,41 @@ const saveStoredOrders = (orders) => {
   } catch (e) {}
 };
 
+const normalizeOrderItem = (item) => {
+  const qty = Number(item.quantity || 1);
+  const unitPrice = Number(item.price ?? item.unit_price ?? 0);
+  const lineTotal = Number(item.total ?? unitPrice * qty);
+  return {
+    ...item,
+    product_id: item.product_id || item.id || null,
+    product_name: item.product_name || item.title || item.name || 'Alma Signature Fragrance',
+    sku: item.sku || (item.slug ? String(item.slug).toUpperCase() : 'ALMA-50ML'),
+    quantity: qty,
+    price: unitPrice,
+    total: lineTotal
+  };
+};
+
+const normalizeOrder = (order) => {
+  if (!order) return order;
+  const resolvedStatus = order.status || order.order_status || 'pending';
+  const resolvedCity = order.shipping_city || order.city || 'Karachi';
+  const resolvedShipping = Number(order.shipping_amount ?? order.delivery_fee ?? 0);
+  const rawItems = Array.isArray(order.items) ? order.items : [];
+  return {
+    ...order,
+    status: resolvedStatus,
+    order_status: resolvedStatus,
+    shipping_city: resolvedCity,
+    city: resolvedCity,
+    shipping_amount: resolvedShipping,
+    delivery_fee: resolvedShipping,
+    subtotal: Number(order.subtotal || 0),
+    total_amount: Number(order.total_amount || 0),
+    items: rawItems.map(normalizeOrderItem)
+  };
+};
+
 // Safe request wrapper that talks to real backend or falls back cleanly
 async function safeRequest(endpoint, options = {}, fallbackFn = null) {
   try {
@@ -289,6 +324,60 @@ export const api = {
   },
 
   async placeOrder(orderData, items) {
+    const orderNumber = `ALMA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const normalizedItems = (items || []).map(normalizeOrderItem);
+    const subtotal = normalizedItems.reduce((sum, item) => sum + Number(item.total || 0), 0);
+    const city = orderData.city || orderData.shipping_city || 'Karachi';
+    const isKarachi = city.trim().toLowerCase() === 'karachi';
+    const deliveryFee = isKarachi ? 0 : 250;
+    const totalAmount = subtotal + deliveryFee;
+    const customerName = orderData.customer_name || `${orderData.first_name || ''} ${orderData.last_name || ''}`.trim() || 'Valued Patron';
+    const paymentMethod = orderData.payment_method || 'cod';
+    const paymentStatus = paymentMethod === 'cod' ? 'pending' : 'awaiting_transfer';
+
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const supabasePayload = {
+          order_number: orderNumber,
+          customer_name: customerName,
+          customer_email: orderData.customer_email || orderData.email || null,
+          customer_phone: orderData.customer_phone || orderData.phone || '',
+          shipping_address: orderData.shipping_address || '',
+          shipping_city: city,
+          city: city,
+          shipping_postcode: orderData.shipping_postcode || null,
+          subtotal: subtotal,
+          shipping_amount: deliveryFee,
+          delivery_fee: deliveryFee,
+          total_amount: totalAmount,
+          payment_method: paymentMethod,
+          bank_payment_reference: orderData.bank_payment_reference || null,
+          payment_status: paymentStatus,
+          status: 'pending',
+          order_status: 'pending',
+          notes: orderData.notes || null,
+          items: normalizedItems
+        };
+
+        const { data, error } = await supabase
+          .from('orders')
+          .insert([supabasePayload])
+          .select()
+          .single();
+
+        if (!error && data) {
+          return {
+            success: true,
+            message: 'Order placed successfully in live database.',
+            data: normalizeOrder(data)
+          };
+        }
+        console.warn('Supabase placeOrder insert failed, falling back:', error);
+      } catch (e) {
+        console.warn('Supabase placeOrder exception, falling back:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     const headers = { 'Content-Type': 'application/json' };
     if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -301,31 +390,28 @@ export const api = {
         body: JSON.stringify({ customer: orderData, items })
       },
       () => {
-        const orderNumber = `ALMA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-        const subtotal = items.reduce((sum, item) => sum + (Number(item.price) * (item.quantity || 1)), 0);
-        const city = orderData.city || 'Karachi';
-        const isKarachi = city.toLowerCase() === 'karachi';
-        const deliveryFee = isKarachi ? 0 : 250;
-        const totalAmount = subtotal + deliveryFee;
-        const customerName = orderData.customer_name || `${orderData.first_name || ''} ${orderData.last_name || ''}`.trim() || 'Valued Patron';
-
-        const newOrder = {
+        const newOrder = normalizeOrder({
           id: Date.now(),
           order_number: orderNumber,
           customer_name: customerName,
           customer_email: orderData.customer_email || orderData.email || 'customer@example.com',
           customer_phone: orderData.customer_phone || orderData.phone || '',
           shipping_address: orderData.shipping_address || '',
+          shipping_city: city,
           city: city,
           subtotal: subtotal,
+          shipping_amount: deliveryFee,
           delivery_fee: deliveryFee,
           total_amount: totalAmount,
-          payment_method: orderData.payment_method || 'cod',
+          payment_method: paymentMethod,
+          bank_payment_reference: orderData.bank_payment_reference || null,
+          notes: orderData.notes || null,
+          status: 'pending',
           order_status: 'pending',
-          payment_status: orderData.payment_method === 'cod' ? 'pending' : 'awaiting_transfer',
-          created_at: new Date().toISOString().replace('T', ' ').slice(0, 19),
-          items: items
-        };
+          payment_status: paymentStatus,
+          created_at: new Date().toISOString(),
+          items: normalizedItems
+        });
 
         const existing = getStoredOrders();
         saveStoredOrders([newOrder, ...existing]);
@@ -340,11 +426,26 @@ export const api = {
   },
 
   async getOrder(orderNumber) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('orders')
+          .select('*')
+          .eq('order_number', orderNumber)
+          .single();
+        if (!error && data) {
+          return { success: true, message: 'Order retrieved from Supabase', data: normalizeOrder(data) };
+        }
+      } catch (e) {
+        console.warn('Supabase getOrder failed:', e);
+      }
+    }
+
     return safeRequest(`/orders/${orderNumber}`, {}, () => {
       const orders = getStoredOrders();
       const found = orders.find(o => o.order_number === orderNumber);
       if (found) {
-        return { success: true, message: 'Order retrieved', data: found };
+        return { success: true, message: 'Order retrieved', data: normalizeOrder(found) };
       }
       return { success: false, message: 'Order not found' };
     });
@@ -496,6 +597,29 @@ export const api = {
     const token = localStorage.getItem('alma_token');
     if (!token) return { success: false, message: 'Unauthenticated' };
 
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const savedStr = localStorage.getItem('alma_user');
+        const profileUser = savedStr ? JSON.parse(savedStr) : DEMO_ADMIN_USER;
+        let userOrders = [];
+        if (profileUser?.email) {
+          const { data: ordData, error } = await supabase
+            .from('orders')
+            .select('*')
+            .ilike('customer_email', profileUser.email)
+            .order('created_at', { ascending: false });
+          if (!error && Array.isArray(ordData)) {
+            userOrders = ordData.map(normalizeOrder);
+          }
+        }
+        return {
+          success: true,
+          message: 'Profile retrieved',
+          data: { ...profileUser, orders: userOrders }
+        };
+      } catch (e) {}
+    }
+
     return safeRequest(
       '/auth/user',
       { headers: { 'Authorization': `Bearer ${token}` } },
@@ -513,22 +637,54 @@ export const api = {
 
   // Admin Endpoints
   async getAdminStats() {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const [ordersRes, prodsRes] = await Promise.all([
+          supabase.from('orders').select('*').order('created_at', { ascending: false }),
+          supabase.from('products').select('id, stock_quantity')
+        ]);
+        if (!ordersRes.error && Array.isArray(ordersRes.data)) {
+          const orders = ordersRes.data.map(normalizeOrder);
+          const prods = Array.isArray(prodsRes.data) ? prodsRes.data : getStoredProducts();
+          const totalSales = orders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
+          return {
+            success: true,
+            message: 'Admin stats retrieved from Supabase',
+            data: {
+              total_orders: orders.length,
+              pending_orders: orders.filter(o => o.status === 'pending').length,
+              completed_orders: orders.filter(o => o.status === 'delivered' || o.status === 'completed').length,
+              cancelled_orders: orders.filter(o => o.status === 'cancelled').length,
+              total_sales: totalSales,
+              total_products: prods.length,
+              total_customers: new Set(orders.map(o => o.customer_phone || o.customer_email).filter(Boolean)).size,
+              low_stock_count: prods.filter(p => Number(p.stock_quantity) <= 10).length,
+              pending_returns: 0,
+              recent_orders: orders.slice(0, 5)
+            }
+          };
+        }
+      } catch (e) {
+        console.warn('Supabase getAdminStats failed, falling back:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       '/admin/stats',
       { headers: { 'Authorization': `Bearer ${token}` } },
       () => {
         const prods = getStoredProducts();
-        const orders = getStoredOrders();
+        const orders = getStoredOrders().map(normalizeOrder);
         const totalSales = orders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
         return {
           success: true,
           message: 'Admin stats retrieved',
           data: {
             total_orders: orders.length,
-            pending_orders: orders.filter(o => o.order_status === 'pending').length,
-            completed_orders: orders.filter(o => o.order_status === 'delivered' || o.order_status === 'completed').length,
-            cancelled_orders: orders.filter(o => o.order_status === 'cancelled').length,
+            pending_orders: orders.filter(o => o.status === 'pending').length,
+            completed_orders: orders.filter(o => o.status === 'delivered' || o.status === 'completed').length,
+            cancelled_orders: orders.filter(o => o.status === 'cancelled').length,
             total_sales: totalSales,
             total_products: prods.length,
             total_customers: 0,
@@ -542,6 +698,33 @@ export const api = {
   },
 
   async getAdminOrders(params = {}) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        let query = supabase
+          .from('orders')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (params.status && params.status !== 'all') {
+          query = query.eq('status', params.status);
+        }
+        if (params.limit) {
+          query = query.limit(Number(params.limit));
+        }
+
+        const { data, error } = await query;
+        if (!error && Array.isArray(data)) {
+          return {
+            success: true,
+            message: 'Orders retrieved from Supabase',
+            data: data.map(normalizeOrder)
+          };
+        }
+      } catch (e) {
+        console.warn('Supabase getAdminOrders failed, falling back:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     const query = new URLSearchParams(params).toString();
     const queryString = query ? `?${query}` : '';
@@ -549,15 +732,38 @@ export const api = {
     return safeRequest(
       `/admin/orders${queryString}`,
       { headers: { 'Authorization': `Bearer ${token}` } },
-      () => ({
-        success: true,
-        message: 'Orders retrieved',
-        data: getStoredOrders()
-      })
+      () => {
+        let orders = getStoredOrders().map(normalizeOrder);
+        if (params.status && params.status !== 'all') {
+          orders = orders.filter(o => o.status === params.status);
+        }
+        if (params.limit) {
+          orders = orders.slice(0, Number(params.limit));
+        }
+        return {
+          success: true,
+          message: 'Orders retrieved',
+          data: orders
+        };
+      }
     );
   },
 
   async updateOrderStatus(orderId, status) {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase
+          .from('orders')
+          .update({ status, order_status: status })
+          .eq('id', orderId);
+        if (!error) {
+          return { success: true, message: `Order #${orderId} status updated to ${status}.` };
+        }
+      } catch (e) {
+        console.warn('Supabase updateOrderStatus failed, falling back:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       `/admin/orders/${orderId}/status`,
@@ -570,7 +776,7 @@ export const api = {
         body: JSON.stringify({ status })
       },
       () => {
-        const orders = getStoredOrders().map(o => o.id === orderId ? { ...o, order_status: status } : o);
+        const orders = getStoredOrders().map(o => o.id === orderId ? { ...o, status, order_status: status } : o);
         saveStoredOrders(orders);
         return { success: true, message: `Order #${orderId} status updated to ${status}.` };
       }
@@ -578,6 +784,20 @@ export const api = {
   },
 
   async verifyPayment(orderId, paymentStatus = 'verified') {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { error } = await supabase
+          .from('orders')
+          .update({ payment_status: paymentStatus })
+          .eq('id', orderId);
+        if (!error) {
+          return { success: true, message: `Payment status for Order #${orderId} updated to ${paymentStatus}.` };
+        }
+      } catch (e) {
+        console.warn('Supabase verifyPayment failed, falling back:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       `/admin/orders/${orderId}/verify-payment`,
@@ -853,6 +1073,44 @@ export const api = {
   },
 
   async getAdminCustomers() {
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data, error } = await supabase
+          .from('orders')
+          .select('id, customer_name, customer_email, customer_phone, shipping_city, created_at')
+          .order('created_at', { ascending: false });
+
+        if (!error && Array.isArray(data)) {
+          const customerMap = new Map();
+          data.forEach((ord) => {
+            const key = (ord.customer_phone || ord.customer_email || ord.customer_name || '').toLowerCase();
+            if (!key) return;
+            if (!customerMap.has(key)) {
+              customerMap.set(key, {
+                id: ord.id,
+                name: ord.customer_name,
+                email: ord.customer_email || 'Guest Checkout',
+                phone: ord.customer_phone || '—',
+                city: ord.shipping_city || 'Karachi',
+                role: 'customer',
+                orders_count: 1,
+                created_at: ord.created_at
+              });
+            } else {
+              customerMap.get(key).orders_count += 1;
+            }
+          });
+          return {
+            success: true,
+            message: 'Customers retrieved from Supabase orders',
+            data: Array.from(customerMap.values())
+          };
+        }
+      } catch (e) {
+        console.warn('Supabase getAdminCustomers failed:', e);
+      }
+    }
+
     const token = localStorage.getItem('alma_token');
     return safeRequest(
       '/admin/customers',

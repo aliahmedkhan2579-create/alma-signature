@@ -66,8 +66,14 @@ export default function AdminOrders() {
           <p className="text-luxury-subtext text-xs mt-1">Review, process &amp; verify client orders</p>
         </div>
 
-        {/* Filter */}
+        {/* Filter & Refresh */}
         <div className="flex items-center gap-3">
+          <button
+            onClick={loadOrders}
+            className="px-3 py-2 bg-luxury-card border border-luxury-border rounded text-xs uppercase tracking-wider text-luxury-gold hover:border-luxury-gold transition-colors"
+          >
+            Refresh
+          </button>
           <label className="text-xs uppercase text-luxury-subtext">Filter Status:</label>
           <select
             value={filterStatus}
@@ -172,6 +178,12 @@ export default function AdminOrders() {
                   <p className="text-white">{order.shipping_address}</p>
                   <p className="text-luxury-subtext">City: <strong className="text-white">{order.shipping_city}</strong></p>
                   <p className="text-luxury-subtext">Postcode: {order.shipping_postcode || 'N/A'}</p>
+                  {order.notes && (
+                    <p className="text-amber-300/90 mt-1">Notes: {order.notes}</p>
+                  )}
+                  {order.bank_payment_reference && (
+                    <p className="text-emerald-300 mt-1">Bank Ref: {order.bank_payment_reference}</p>
+                  )}
                 </div>
 
                 <div className="p-3 bg-luxury-black/50 rounded border border-luxury-border/50 text-right">
