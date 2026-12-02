@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 export default function CustomerLogin() {
   const [email, setEmail] = useState('');

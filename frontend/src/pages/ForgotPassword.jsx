@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 export default function ForgotPassword() {
   const [step, setStep] = useState(1); // 1 = request code, 2 = enter code & new password

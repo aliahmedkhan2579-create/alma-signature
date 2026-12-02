@@ -350,15 +350,15 @@ img {
 }
 
 /* Luxury Boutique Entry Loader Animations */
-@keyframes loaderSpin3D {
+@keyframes loaderLogoRotate {
   0% {
-    transform: perspective(900px) rotateY(0deg) scale(0.96);
+    transform: rotate(0deg) scale(0.97);
   }
   50% {
-    transform: perspective(900px) rotateY(180deg) scale(1.04);
+    transform: rotate(180deg) scale(1.03);
   }
   100% {
-    transform: perspective(900px) rotateY(360deg) scale(0.96);
+    transform: rotate(360deg) scale(0.97);
   }
 }
 
@@ -390,8 +390,7 @@ img {
 }
 
 .animate-loader-spin-3d {
-  animation: loaderSpin3D 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  transform-style: preserve-3d;
+  animation: loaderLogoRotate 2.5s linear infinite;
 }
 
 .animate-loader-ring-cw {

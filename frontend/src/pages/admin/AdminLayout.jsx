@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
-import masterLogo from '../../assets/alma-master-logo-tight.png';
-import headerLogo from '../../assets/alma-master-logo-header.png';
+import masterLogo from '../../assets/alma-master-logo-tight.webp';
+import headerLogo from '../../assets/alma-master-logo-header.webp';
 
 export default function AdminLayout() {
   const { user, logout, isAdmin } = useAuth();

@@ -20,8 +20,8 @@ export const ProductCard = ({ product }) => {
   // Derive responsive WebP paths
   const baseImg = product.image || product.thumbnail || 'executive.jpg';
   const nameWithoutExt = baseImg.replace(/\.[^/.]+$/, "");
+  const webp300 = `/uploads/${nameWithoutExt}-300w.webp`;
   const webp600 = `/uploads/${nameWithoutExt}-600w.webp`;
-  const webpFull = `/uploads/${nameWithoutExt}.webp`;
   const jpgFull = `/uploads/${baseImg}`;
 
   return (
@@ -69,15 +69,20 @@ export const ProductCard = ({ product }) => {
         />
 
         <picture className="w-full h-full flex items-center justify-center relative z-10">
-          <source srcSet={webp600} type="image/webp" />
+          <source
+            srcSet={`${webp300} 300w, ${webp600} 600w`}
+            sizes="(max-width: 640px) 260px, 280px"
+            type="image/webp"
+          />
           <img
-            src={jpgFull}
+            src={webp300}
             alt={`Authentic bottle of ${product.title || product.name} Extrait de Parfum`}
             loading="lazy"
+            decoding="async"
             className="w-full h-full max-h-[240px] sm:max-h-[260px] object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-105"
             onError={(e) => {
               e.target.onerror = null;
-              e.target.src = '/uploads/executive.jpg';
+              e.target.src = jpgFull;
             }}
           />
         </picture>

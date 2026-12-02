@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 /**
  * Cinematic Luxury Brand Entry Loader

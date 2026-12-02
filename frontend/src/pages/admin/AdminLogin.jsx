@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { FiShield, FiLock, FiMail, FiArrowRight } from 'react-icons/fi';
-import masterLogo from '../../assets/alma-master-logo-tight.png';
+import masterLogo from '../../assets/alma-master-logo-tight.webp';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('');

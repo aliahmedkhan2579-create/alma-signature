@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 export default function CustomerRegister() {
   const [formData, setFormData] = useState({

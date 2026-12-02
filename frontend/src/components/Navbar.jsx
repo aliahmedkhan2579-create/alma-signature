@@ -3,8 +3,8 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { FiShoppingBag, FiUser, FiSearch, FiMenu, FiX, FiShield, FiPhone } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import masterLogo from '../assets/alma-master-logo-tight.png';
-import headerLogo from '../assets/alma-master-logo-header.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
+import headerLogo from '../assets/alma-master-logo-header.webp';
 
 export const Navbar = () => {
   const { totalItems, setIsCartOpen } = useCart();

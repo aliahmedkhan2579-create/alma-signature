@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ProductCard } from '../components/ProductCard';
 import { api } from '../services/api';
 import { FiAward } from 'react-icons/fi';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 export const PremiumCollection = () => {
   const [products, setProducts] = useState([]);

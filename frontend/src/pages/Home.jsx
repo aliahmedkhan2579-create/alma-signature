@@ -6,8 +6,7 @@ import { api } from '../services/api';
 import { use3DTilt } from '../hooks/use3DTilt';
 import { FiArrowRight, FiAward, FiShield, FiStar, FiCheck } from 'react-icons/fi';
 import { HomeReviews } from '../components/HomeReviews';
-import craftShowcaseWebp from '../assets/royal-vale.webp';
-import craftShowcaseJpg from '../assets/royal-vale.jpg';
+import craftShowcaseWebp from '../assets/royal-vale-600w.webp';
 
 // Reusable 3D Tilt Wrapper for Homepage Sections
 const HomeTiltCard = ({ children, className = '', maxTilt = 5 }) => {
@@ -208,9 +207,13 @@ export const Home = () => {
               <picture className="w-full h-full flex items-center justify-center">
                 <source srcSet={craftShowcaseWebp} type="image/webp" />
                 <img
-                  src={craftShowcaseJpg}
+                  src={craftShowcaseWebp}
                   alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
                   loading="lazy"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = '/uploads/royal-vale.jpg';
+                  }}
                   className="max-h-[380px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.98)] transition-transform duration-700 hover:scale-105 block"
                 />
               </picture>

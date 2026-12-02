@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { FiArrowRight } from 'react-icons/fi';
 import { GoldParticles } from './GoldParticles';
 import { use3DTilt } from '../hooks/use3DTilt';
-import masterLogoTight from '../assets/alma-master-logo-tight.png';
-import executiveWebp from '../assets/executive.webp';
-import executiveJpg from '../assets/executive.jpg';
+import masterLogoTight from '../assets/alma-master-logo-tight.webp';
+import executiveWebp from '../assets/executive-600w.webp';
 
 export const HeroSection = () => {
   const { ref, style, glareStyle, bind, isHovered } = use3DTilt({
@@ -138,10 +137,14 @@ export const HeroSection = () => {
               <picture className="w-full h-full flex items-center justify-center">
                 <source srcSet={executiveWebp} type="image/webp" />
                 <img
-                  src={executiveJpg}
+                  src={executiveWebp}
                   alt="Alma Signature Executive Extrait de Parfum Showcase"
                   loading="eager"
                   fetchPriority="high"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = '/uploads/executive.jpg';
+                  }}
                   className="max-h-[340px] sm:max-h-[400px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105 block"
                 />
               </picture>

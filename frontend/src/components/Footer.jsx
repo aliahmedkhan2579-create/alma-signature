@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiMail, FiPhone, FiShield, FiTruck, FiRotateCcw } from 'react-icons/fi';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 export const Footer = () => {
   return (
@@ -48,6 +48,8 @@ export const Footer = () => {
               <img
                 src={masterLogo}
                 alt="Alma Signature — Crafted with 100% Pure Imported Perfume Oils"
+                loading="lazy"
+                decoding="async"
                 className="w-[140px] max-w-[150px] h-auto object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.3)] group-hover:scale-[1.02] transition-transform duration-300"
               />
             </Link>

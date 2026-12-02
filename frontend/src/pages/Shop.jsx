@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { api } from '../services/api';
 import { FiFilter, FiSearch } from 'react-icons/fi';
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 const CATEGORIES = [
   { slug: 'all', label: 'All Fragrances' },

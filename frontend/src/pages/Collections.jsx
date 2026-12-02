@@ -4,7 +4,7 @@ import { FiArrowRight, FiAward, FiFeather, FiStar, FiCheckCircle } from 'react-i
 import { use3DTilt } from '../hooks/use3DTilt';
 
 // Assets
-import masterLogo from '../assets/alma-master-logo-tight.png';
+import masterLogo from '../assets/alma-master-logo-tight.webp';
 import executiveWebp from '../assets/executive.webp';
 import royalValeWebp from '../assets/royal-vale.webp';
 import casaromaWebp from '../assets/casaroma.webp';
