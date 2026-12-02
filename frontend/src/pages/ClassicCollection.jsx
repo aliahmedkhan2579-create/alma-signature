@@ -63,7 +63,7 @@ export const ClassicCollection = () => {
           <FiFeather /> Everyday Signature Tier
         </span>
         <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)', marginBottom: '1rem' }}>
-          The <span className="text-gradient">Classic Collection</span>
+          The <span className="text-gradient">Classic Impressions</span>
         </h1>
         <p style={{ color: 'var(--color-text-secondary)', maxWidth: '680px', margin: '0 auto', fontSize: '1rem', lineHeight: 1.7 }}>
           Refined sophistication for daily wear, boardroom presence, and daytime charm. Formulated with pure imported essential essences including dewy florals, clean coastal ambers, and gentle vanilla.

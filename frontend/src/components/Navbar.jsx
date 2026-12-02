@@ -26,8 +26,8 @@ export const Navbar = () => {
   const navLinks = [
     { label: 'Home', path: '/' },
     { label: 'Shop', path: '/shop' },
-    { label: 'Premium', path: '/collection/premium', highlight: true },
-    { label: 'Classic', path: '/collection/classic' },
+    { label: 'Premium Perfumes', path: '/collection/premium', highlight: true },
+    { label: 'Classic Impressions', path: '/collection/classic' },
     { label: 'Collections', path: '/collections' },
     { label: 'Reviews', path: '/reviews' },
     { label: 'About', path: '/about' },
@@ -65,13 +65,13 @@ export const Navbar = () => {
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-6 xl:gap-8" aria-label="Main Navigation">
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Main Navigation">
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
               className={({ isActive }) =>
-                `text-xs uppercase tracking-[0.14em] font-medium transition-colors hover:text-luxury-gold py-1 relative ${
+                `text-[11px] xl:text-xs uppercase tracking-[0.1em] xl:tracking-[0.14em] whitespace-nowrap font-medium transition-colors hover:text-luxury-gold py-1 relative ${
                   isActive
                     ? 'text-luxury-gold font-semibold after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-luxury-gold'
                     : link.highlight

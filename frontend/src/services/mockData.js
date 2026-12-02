@@ -4,14 +4,14 @@
 export const INITIAL_CATEGORIES = [
   {
     id: 1,
-    name: "Premium",
+    name: "Premium Perfumes",
     slug: "premium",
     description: "Ultra-luxury, high-concentration private reserve extrait de parfum editions.",
     product_count: 5
   },
   {
     id: 2,
-    name: "Classic",
+    name: "Classic Impressions",
     slug: "classic",
     description: "Accessible everyday luxury signature fragrances crafted with imported oils.",
     product_count: 4

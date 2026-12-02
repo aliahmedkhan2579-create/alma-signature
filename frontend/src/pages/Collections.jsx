@@ -152,7 +152,7 @@ export const Collections = () => {
                 </div>
 
                 <h2 id="premium-heading" className="font-serif text-3xl sm:text-4xl text-white font-normal leading-tight">
-                  The <span className="text-gradient">Premium Collection</span>
+                  The <span className="text-gradient">Premium Perfumes</span>
                 </h2>
 
                 <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
@@ -202,7 +202,7 @@ export const Collections = () => {
                     to="/collection/premium"
                     className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 transition-all shadow-xl shadow-yellow-900/30 active:scale-[0.99] group"
                   >
-                    <span>Explore Premium Collection</span>
+                    <span>Explore Premium Perfumes</span>
                     <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>
@@ -240,7 +240,7 @@ export const Collections = () => {
                 </div>
 
                 <h2 id="classic-heading" className="font-serif text-3xl sm:text-4xl text-white font-normal leading-tight">
-                  The <span className="text-gradient">Classic Collection</span>
+                  The <span className="text-gradient">Classic Impressions</span>
                 </h2>
 
                 <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
@@ -290,7 +290,7 @@ export const Collections = () => {
                     to="/collection/classic"
                     className="inline-flex items-center gap-3 px-8 py-4 border border-luxury-gold/80 bg-luxury-card/80 text-zinc-100 font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:border-luxury-gold hover:text-luxury-gold hover:bg-luxury-gold/10 transition-all shadow-md active:scale-[0.99] group"
                   >
-                    <span>Explore Classic Collection</span>
+                    <span>Explore Classic Impressions</span>
                     <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </Link>
                 </div>

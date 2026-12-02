@@ -61,7 +61,7 @@ export const PremiumCollection = () => {
           <FiAward /> Private Reserve Tier
         </span>
         <h1 style={{ fontSize: 'clamp(2rem, 4vw, 2.8rem)', marginBottom: '1rem' }}>
-          The <span className="text-gradient">Premium Collection</span>
+          The <span className="text-gradient">Premium Perfumes</span>
         </h1>
         <p style={{ color: 'var(--color-text-secondary)', maxWidth: '680px', margin: '0 auto', fontSize: '1rem', lineHeight: 1.7 }}>
           Our zenith of perfumery art. Handcrafted with dense 25-year aged agarwood, dark Tuscan leathers, and royal saffron. Formulated at maximum Extrait de Parfum concentration for remarkable persistence.

@@ -76,7 +76,7 @@ export const Home = () => {
                 Haute Parfumerie
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl text-white font-normal">
-                Private Reserve Series
+                Premium Perfumes
               </h2>
               <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed max-w-md">
                 Masterpiece creations macerated with pure Kashmiri saffron, dark amber, and smoky woods for royal sillage and distinction.
@@ -87,13 +87,13 @@ export const Home = () => {
                 to="/collection/premium"
                 className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-luxury-gold hover:text-luxury-gold-light group hover:translate-x-1 transition-all"
               >
-                <span>Explore Premium Line</span>
+                <span>Explore Premium Perfumes</span>
                 <FiArrowRight />
               </Link>
             </div>
           </HomeTiltCard>
 
-          {/* Artisan Parfumerie (Classic) Card */}
+          {/* Artisan Parfumerie (Classic Impressions) Card */}
           <HomeTiltCard
             maxTilt={6}
             className="bg-gradient-to-br from-[#141414] via-[#0e0e0e] to-[#080808] border border-luxury-border/80 hover:border-luxury-gold/50 rounded-3xl p-8 sm:p-10 flex flex-col justify-between"
@@ -104,7 +104,7 @@ export const Home = () => {
                 Artisan Parfumerie
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl text-white font-normal">
-                Classic Signature Series
+                Classic Impressions
               </h2>
               <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed max-w-md">
                 Refined all-day signatures with oceanic spray, fresh bergamot, romantic roses, and velvety musks for everyday charm.
@@ -115,7 +115,7 @@ export const Home = () => {
                 to="/collection/classic"
                 className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-zinc-300 hover:text-luxury-gold group hover:translate-x-1 transition-all"
               >
-                <span>Discover Classic Line</span>
+                <span>Discover Classic Impressions</span>
                 <FiArrowRight />
               </Link>
             </div>

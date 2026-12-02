@@ -7,8 +7,8 @@ import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 const CATEGORIES = [
   { slug: 'all', label: 'All Fragrances' },
-  { slug: 'premium', label: 'Premium' },
-  { slug: 'classic', label: 'Classic' },
+  { slug: 'premium', label: 'Premium Perfumes' },
+  { slug: 'classic', label: 'Classic Impressions' },
   { slug: 'men', label: 'Men' },
   { slug: 'women', label: 'Women' },
   { slug: 'unisex', label: 'Unisex' }
