@@ -82,13 +82,6 @@ export const HeroSection = () => {
               <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </Link>
           </div>
-
-          {/* Trust Summary Line */}
-          <div className="pt-6 border-t border-luxury-border/60 max-w-xl">
-            <p className="font-serif text-sm sm:text-base tracking-wide text-luxury-gold font-medium">
-              Free Delivery, Flat Rs250 and 100% pure oil
-            </p>
-          </div>
         </div>
 
         {/* Right Restored Product Card Showcase */}
