@@ -83,20 +83,11 @@ export const HeroSection = () => {
             </Link>
           </div>
 
-          {/* Micro Trust Pillars */}
-          <div className="grid grid-cols-3 gap-4 pt-8 border-t border-luxury-border/60 max-w-xl text-xs">
-            <div className="space-y-1">
-              <span className="text-luxury-gold font-serif text-base sm:text-lg font-bold block">Free Delivery</span>
-              <span className="text-zinc-400 text-[11px] block">Karachi Express Dispatch</span>
-            </div>
-            <div className="space-y-1">
-              <span className="text-white font-serif text-base sm:text-lg font-bold block">Flat Rs. 250</span>
-              <span className="text-zinc-400 text-[11px] block">Nationwide Delivery</span>
-            </div>
-            <div className="space-y-1">
-              <span className="text-luxury-gold font-serif text-base sm:text-lg font-bold block">100% Pure Oils</span>
-              <span className="text-zinc-400 text-[11px] block">Imported Concentrates</span>
-            </div>
+          {/* Trust Summary Line */}
+          <div className="pt-6 border-t border-luxury-border/60 max-w-xl">
+            <p className="font-serif text-sm sm:text-base tracking-wide text-luxury-gold font-medium">
+              Free Delivery, Flat Rs250 and 100% pure oil
+            </p>
           </div>
         </div>
 
