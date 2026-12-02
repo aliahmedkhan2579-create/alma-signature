@@ -35,43 +35,42 @@ export const Navbar = () => {
   ];
 
   return (
-    <header className="sticky top-0 z-40 bg-luxury-black/95 backdrop-blur-md border-b border-luxury-border/80 transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 w-full overflow-x-clip bg-luxury-black/95 backdrop-blur-md border-b border-luxury-border/80 transition-all">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
         {/* Mobile Hamburger Toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? "Close main navigation menu" : "Open main navigation menu"}
-          className="lg:hidden p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
+          className="lg:hidden p-1.5 sm:p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded flex-shrink-0"
         >
           {mobileMenuOpen ? <FiX className="w-6 h-6" /> : <FiMenu className="w-6 h-6" />}
         </button>
 
         {/* Main Brand Section: Logo + Atelier Contact */}
-        <div className="flex items-center gap-4 sm:gap-6 flex-shrink-0">
+        <div className="flex items-center gap-3 xl:gap-4 flex-shrink-0 min-w-0">
           <Link to="/" className="flex items-center gap-2 group py-1" aria-label="Alma Signature Home">
             <img
               src={headerLogo}
               alt="Alma Signature Luxury Perfumes"
-              className="header-logo-img h-10 sm:h-11 md:h-12 w-auto max-w-[145px] object-contain transition-transform group-hover:scale-[1.02] duration-300 drop-shadow-[0_2px_8px_rgba(212,175,55,0.25)]"
-              style={{ maxHeight: '52px', maxWidth: '145px', width: 'auto', height: '48px', objectFit: 'contain' }}
+              className="header-logo-img h-9 sm:h-10 xl:h-12 w-auto max-w-[100px] sm:max-w-[110px] xl:max-w-[130px] object-contain transition-transform group-hover:scale-[1.02] duration-300 drop-shadow-[0_2px_8px_rgba(212,175,55,0.25)]"
             />
           </Link>
 
-          {/* Quick Contact Coordinates (Visible on Desktop) */}
-          <div className="hidden xl:flex items-center gap-2 pl-4 border-l border-luxury-border/60 text-xs text-zinc-400 whitespace-nowrap">
+          {/* Quick Contact Coordinates (Visible only on ultra-wide screens to prevent nav crowding) */}
+          <div className="hidden 2xl:flex items-center gap-2 pl-4 border-l border-luxury-border/60 text-xs text-zinc-400 whitespace-nowrap">
             <FiPhone className="text-luxury-gold w-3 h-3 flex-shrink-0" />
             <span>0336 3468045</span>
           </div>
         </div>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-6" aria-label="Main Navigation">
+        <nav className="hidden lg:flex items-center justify-center gap-2.5 xl:gap-5 min-w-0" aria-label="Main Navigation">
           {navLinks.map((link) => (
             <NavLink
               key={link.path}
               to={link.path}
               className={({ isActive }) =>
-                `text-[11px] xl:text-xs uppercase tracking-[0.1em] xl:tracking-[0.14em] whitespace-nowrap font-medium transition-colors hover:text-luxury-gold py-1 relative ${
+                `text-[10px] xl:text-[11px] uppercase tracking-[0.03em] xl:tracking-[0.08em] whitespace-nowrap font-medium transition-colors hover:text-luxury-gold py-1 relative ${
                   isActive
                     ? 'text-luxury-gold font-semibold after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-luxury-gold'
                     : link.highlight
@@ -86,13 +85,13 @@ export const Navbar = () => {
         </nav>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex items-center gap-1 sm:gap-2.5 flex-shrink-0">
           {/* Search Toggle */}
           <button
             onClick={() => setSearchOpen(!searchOpen)}
             aria-label="Search Fragrances"
             title="Search Fragrances"
-            className="p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
+            className="p-1.5 sm:p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
           >
             <FiSearch className="w-5 h-5" />
           </button>
@@ -102,10 +101,10 @@ export const Navbar = () => {
             <Link
               to="/admin"
               title="Management Console"
-              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-luxury-gold/15 border border-luxury-gold/40 text-luxury-gold rounded text-[11px] font-semibold uppercase tracking-wider hover:bg-luxury-gold/25 transition-colors"
+              className="hidden md:inline-flex items-center gap-1 px-2 py-1 bg-luxury-gold/15 border border-luxury-gold/40 text-luxury-gold rounded text-[10px] font-semibold uppercase tracking-wider hover:bg-luxury-gold/25 transition-colors whitespace-nowrap"
             >
               <FiShield className="w-3.5 h-3.5" />
-              <span>Admin</span>
+              <span className="hidden xl:inline">Admin</span>
             </Link>
           )}
 
@@ -114,7 +113,7 @@ export const Navbar = () => {
             to={user ? '/my-account' : '/login'}
             aria-label={user ? `My Account (${user.name})` : "Sign In to Account"}
             title={user ? `My Account (${user.name})` : "Sign In to Account"}
-            className="p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
+            className="p-1.5 sm:p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
           >
             <FiUser className="w-5 h-5" />
           </Link>
@@ -124,7 +123,7 @@ export const Navbar = () => {
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping Bag (${totalItems} ${totalItems === 1 ? 'item' : 'items'})`}
             title={`Shopping Bag (${totalItems} ${totalItems === 1 ? 'item' : 'items'})`}
-            className="relative p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
+            className="relative p-1.5 sm:p-2 text-zinc-300 hover:text-luxury-gold transition-colors focus:outline-none focus:ring-1 focus:ring-luxury-gold rounded"
           >
             <FiShoppingBag className="w-5 h-5" />
             {totalItems > 0 && (

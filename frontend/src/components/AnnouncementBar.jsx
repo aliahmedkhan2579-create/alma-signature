@@ -5,7 +5,7 @@ export const AnnouncementBar = () => {
   return (
     <aside
       aria-label="Store Announcement"
-      className="bg-red-600 border-b border-red-400/40 py-2 px-2.5 sm:px-4 text-[9.5px] sm:text-xs text-white tracking-tight sm:tracking-wider select-none relative z-50"
+      className="w-full overflow-hidden bg-red-600 border-b border-red-400/40 py-2 px-2.5 sm:px-4 text-[9.5px] sm:text-xs text-white tracking-tight sm:tracking-wider select-none relative z-50"
     >
       <div className="max-w-7xl mx-auto flex flex-nowrap items-center justify-between gap-2 sm:gap-4">
         {/* Delivery Benefit */}
