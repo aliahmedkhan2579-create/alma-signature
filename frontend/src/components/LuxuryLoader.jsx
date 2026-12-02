@@ -3,7 +3,7 @@ import masterLogo from '../assets/alma-master-logo-tight.png';
 
 /**
  * Cinematic Luxury Brand Entry Loader
- * - Displays for ~3.6 seconds on initial storefront load
+ * - Displays for 5 seconds on initial storefront load
  * - Features a 3D rotating Alma Signature gold emblem inside dual counter-rotating orbital rings
  * - Smoothly fades out without blocking interaction once complete
  */
@@ -12,14 +12,14 @@ export const LuxuryLoader = () => {
   const [fading, setFading] = useState(false);
 
   useEffect(() => {
-    // Hold full luxury intro for 3.1s, fade out over 500ms -> ~3.6s total
+    // Hold full luxury intro for 4.5s, fade out over 500ms -> 5.0s total
     const fadeTimer = setTimeout(() => {
       setFading(true);
-    }, 3100);
+    }, 4500);
 
     const hideTimer = setTimeout(() => {
       setVisible(false);
-    }, 3650);
+    }, 5000);
 
     return () => {
       clearTimeout(fadeTimer);

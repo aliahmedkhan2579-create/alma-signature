@@ -404,5 +404,5 @@ img {
 
 .animate-loader-progress {
   transform-origin: left center;
-  animation: loaderProgressBar 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: loaderProgressBar 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
