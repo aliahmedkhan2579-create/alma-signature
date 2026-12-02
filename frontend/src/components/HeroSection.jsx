@@ -107,7 +107,7 @@ export const HeroSection = () => {
             ref={ref}
             style={style}
             {...bind}
-            className={`relative w-full max-w-md aspect-[4/5] bg-gradient-to-b from-[#181818] via-[#101010] to-[#080808] border rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between shadow-2xl transition-all duration-300 transform-gpu group overflow-hidden cursor-pointer ${
+            className={`relative w-full max-w-md sm:aspect-[4/5] bg-gradient-to-b from-[#181818] via-[#101010] to-[#080808] border rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3 shadow-2xl transition-all duration-300 transform-gpu group overflow-hidden cursor-pointer ${
               isHovered
                 ? 'border-luxury-gold/70 shadow-2xl shadow-yellow-950/30'
                 : 'border-luxury-gold/40 shadow-black/80'
@@ -133,7 +133,7 @@ export const HeroSection = () => {
             </div>
 
             {/* Center Authentic Product Photography */}
-            <div className="relative z-10 w-full flex-1 flex items-center justify-center my-auto">
+            <div className="relative z-10 w-full flex-1 min-h-0 flex items-center justify-center my-auto py-1">
               <picture className="w-full h-full flex items-center justify-center">
                 <source srcSet={executiveWebp} type="image/webp" />
                 <img
@@ -145,23 +145,23 @@ export const HeroSection = () => {
                     e.target.onerror = null;
                     e.target.src = '/uploads/executive.jpg';
                   }}
-                  className="max-h-[340px] sm:max-h-[400px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105 block"
+                  className="max-h-[260px] sm:max-h-[340px] lg:max-h-[380px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105 block"
                 />
               </picture>
             </div>
 
             {/* Bottom Glassmorphic Product Info Bar */}
-            <div className="w-full bg-[#0d0c0a]/92 backdrop-blur-md border border-luxury-gold/30 rounded-2xl p-4 flex items-center justify-between z-20 shadow-xl">
-              <div>
-                <span className="text-luxury-gold font-semibold block text-xs uppercase tracking-wider font-serif">
+            <div className="w-full bg-[#0d0c0a]/92 backdrop-blur-md border border-luxury-gold/30 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2 z-20 shadow-xl flex-shrink-0">
+              <div className="min-w-0">
+                <span className="text-luxury-gold font-semibold block text-[11px] sm:text-xs uppercase tracking-wider font-serif">
                   Executive Extrait
                 </span>
-                <span className="text-zinc-400 text-[11px] block">
+                <span className="text-zinc-400 text-[10px] sm:text-[11px] block">
                   Private Reserve · 50ml Flacon
                 </span>
               </div>
-              <div className="text-right">
-                <span className="text-[11px] text-luxury-gold font-medium tracking-widest uppercase block">
+              <div className="text-right flex-shrink-0">
+                <span className="text-[10px] sm:text-[11px] text-luxury-gold font-medium tracking-wider sm:tracking-widest uppercase block">
                   Haute Parfumerie
                 </span>
                 <span className="text-[10px] text-zinc-400 font-light block">
