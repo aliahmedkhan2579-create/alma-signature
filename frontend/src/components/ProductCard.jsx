@@ -57,29 +57,29 @@ export const ProductCard = ({ product }) => {
       {/* Flacon Showcase Stage */}
       <Link
         to={`/product/${product.slug}`}
-        className="block bg-gradient-to-b from-[#161616] to-[#0c0c0c] aspect-square p-6 relative overflow-hidden flex items-center justify-center cursor-pointer"
+        className="block bg-[#0b0b0b] aspect-[4/5] p-0 relative overflow-hidden flex items-center justify-center cursor-pointer"
         aria-label={`View ${product.title || product.name}`}
       >
         {/* Ambient Halo Behind Bottle */}
         <div
-          className={`absolute inset-8 rounded-full pointer-events-none transition-opacity duration-500 blur-xl ${
-            isHovered ? 'opacity-30' : 'opacity-10'
+          className={`absolute inset-6 rounded-full pointer-events-none transition-opacity duration-500 blur-xl ${
+            isHovered ? 'opacity-25' : 'opacity-10'
           }`}
-          style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.4) 0%, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.35) 0%, transparent 70%)' }}
         />
 
         <picture className="w-full h-full flex items-center justify-center relative z-10">
           <source
             srcSet={`${webp300} 300w, ${webp600} 600w`}
-            sizes="(max-width: 640px) 260px, 280px"
+            sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 25vw"
             type="image/webp"
           />
           <img
-            src={webp300}
+            src={webp600}
             alt={`Authentic bottle of ${product.title || product.name} Extrait de Parfum`}
             loading="lazy"
             decoding="async"
-            className="w-full h-full max-h-[240px] sm:max-h-[260px] object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)] transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105 block"
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = jpgFull;

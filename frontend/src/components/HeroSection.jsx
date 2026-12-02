@@ -107,7 +107,7 @@ export const HeroSection = () => {
             ref={ref}
             style={style}
             {...bind}
-            className={`relative w-full max-w-md sm:aspect-[4/5] bg-gradient-to-b from-[#181818] via-[#101010] to-[#080808] border rounded-3xl p-4 sm:p-5 flex flex-col items-center justify-between gap-3 shadow-2xl transition-all duration-300 transform-gpu group overflow-hidden cursor-pointer ${
+            className={`relative w-full max-w-md bg-[#0a0a0a] border rounded-3xl p-0 flex flex-col justify-between shadow-2xl transition-all duration-300 transform-gpu group overflow-hidden cursor-pointer ${
               isHovered
                 ? 'border-luxury-gold/70 shadow-2xl shadow-yellow-950/30'
                 : 'border-luxury-gold/40 shadow-black/80'
@@ -119,21 +119,15 @@ export const HeroSection = () => {
               style={glareStyle}
             />
 
-            {/* Ambient Radial Backlight */}
-            <div
-              className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(212,175,55,0.12)_0%,rgba(0,0,0,0)_70%)] pointer-events-none"
-              aria-hidden="true"
-            />
-
             {/* Top Right Showcase Badge */}
-            <div className="w-full flex justify-end z-20">
-              <span className="px-3 py-1 rounded-full bg-luxury-black/80 border border-luxury-gold/30 text-[10px] text-luxury-gold uppercase tracking-wider backdrop-blur-md">
+            <div className="absolute top-3 right-3 z-20 pointer-events-none">
+              <span className="px-3 py-1 rounded-full bg-luxury-black/80 border border-luxury-gold/40 text-[10px] text-luxury-gold uppercase tracking-wider backdrop-blur-md">
                 Signature Flacon
               </span>
             </div>
 
-            {/* Center Authentic Product Photography */}
-            <div className="relative z-10 w-full flex-1 min-h-0 flex items-center justify-center my-auto py-1">
+            {/* Full-Width Product Photography */}
+            <div className="relative z-10 w-full aspect-[4/5] bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
               <picture className="w-full h-full flex items-center justify-center">
                 <source srcSet={executiveWebp} type="image/webp" />
                 <img
@@ -145,13 +139,13 @@ export const HeroSection = () => {
                     e.target.onerror = null;
                     e.target.src = '/uploads/executive.jpg';
                   }}
-                  className="max-h-[260px] sm:max-h-[340px] lg:max-h-[380px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.95)] transition-transform duration-700 group-hover:scale-105 block"
+                  className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105 block"
                 />
               </picture>
             </div>
 
             {/* Bottom Glassmorphic Product Info Bar */}
-            <div className="w-full bg-[#0d0c0a]/92 backdrop-blur-md border border-luxury-gold/30 rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-2 z-20 shadow-xl flex-shrink-0">
+            <div className="w-full bg-[#0d0c0a] border-t border-luxury-gold/30 p-3.5 sm:p-4 flex items-center justify-between gap-2 z-20 flex-shrink-0">
               <div className="min-w-0">
                 <span className="text-luxury-gold font-semibold block text-[11px] sm:text-xs uppercase tracking-wider font-serif">
                   Executive Extrait

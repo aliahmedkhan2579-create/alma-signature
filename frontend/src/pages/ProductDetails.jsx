@@ -113,18 +113,12 @@ export const ProductDetails = () => {
             ref={bottleRef}
             style={bottle3DStyle}
             {...bottle3DBind}
-            className="relative bg-gradient-to-b from-[#141414] via-[#0d0d0d] to-[#080808] border border-luxury-gold/30 rounded-3xl p-8 sm:p-12 aspect-square flex items-center justify-center overflow-hidden shadow-2xl shadow-yellow-950/20 group cursor-pointer transform-gpu"
+            className="relative bg-[#0a0a0a] border border-luxury-gold/30 rounded-3xl p-0 aspect-[4/5] flex items-center justify-center overflow-hidden shadow-2xl shadow-yellow-950/20 group cursor-pointer transform-gpu"
           >
             {/* Dynamic Specular Sheen */}
             <div
               className="absolute inset-0 pointer-events-none rounded-3xl z-30"
               style={glareStyle}
-            />
-
-            {/* Ambient gold glow halo */}
-            <div
-              className="absolute inset-8 rounded-full pointer-events-none transition-opacity duration-700 blur-3xl opacity-20 group-hover:opacity-35"
-              style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.4) 0%, rgba(212,175,55,0.05) 50%, transparent 75%)' }}
             />
 
             {isSale && (
@@ -144,7 +138,7 @@ export const ProductDetails = () => {
               <img
                 src={jpgFull}
                 alt={`Authentic bottle of ${product.title || product.name}`}
-                className="max-h-[460px] w-auto object-contain filter drop-shadow-[0_25px_35px_rgba(0,0,0,0.98)] transition-transform duration-700 group-hover:scale-105 cursor-zoom-in"
+                className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105 cursor-zoom-in block"
                 onClick={() => setZoomOpen(true)}
                 onError={(e) => {
                   e.target.onerror = null;

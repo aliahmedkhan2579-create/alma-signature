@@ -202,22 +202,24 @@ export const Home = () => {
           <div className="lg:col-span-5 flex justify-center">
             <HomeTiltCard
               maxTilt={7}
-              className="w-full max-w-sm aspect-[4/5] bg-gradient-to-b from-[#181818] via-[#101010] to-[#080808] border border-luxury-gold/40 rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center shadow-2xl cursor-pointer"
+              className="w-full max-w-sm bg-[#0a0a0a] border border-luxury-gold/40 rounded-3xl p-0 flex flex-col justify-between shadow-2xl cursor-pointer overflow-hidden"
             >
-              <picture className="w-full h-full flex items-center justify-center">
-                <source srcSet={craftShowcaseWebp} type="image/webp" />
-                <img
-                  src={craftShowcaseWebp}
-                  alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/uploads/royal-vale.jpg';
-                  }}
-                  className="max-h-[380px] w-auto mx-auto object-contain filter drop-shadow-[0_20px_30px_rgba(0,0,0,0.98)] transition-transform duration-700 hover:scale-105 block"
-                />
-              </picture>
-              <div className="absolute bottom-5 left-5 right-5 bg-luxury-black/90 backdrop-blur-md border border-luxury-gold/40 rounded-2xl p-3.5 text-center text-xs shadow-xl">
+              <div className="w-full aspect-[4/5] bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
+                <picture className="w-full h-full flex items-center justify-center">
+                  <source srcSet={craftShowcaseWebp} type="image/webp" />
+                  <img
+                    src={craftShowcaseWebp}
+                    alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = '/uploads/royal-vale.jpg';
+                    }}
+                    className="w-full h-full object-contain transition-transform duration-700 hover:scale-105 block"
+                  />
+                </picture>
+              </div>
+              <div className="w-full bg-[#0d0c0a] border-t border-luxury-gold/30 p-3.5 text-center text-xs">
                 <span className="text-luxury-gold font-semibold block text-xs uppercase tracking-widest font-serif">Royal Vale Extrait</span>
                 <span className="text-zinc-400 text-[10px] block mt-0.5">Hand-poured Artisan Collection · 50ml</span>
               </div>
