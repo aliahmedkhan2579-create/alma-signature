@@ -204,9 +204,9 @@ export default function ContactUs() {
                   <span className="text-zinc-400">Karachi Orders:</span>
                   <span className="font-semibold text-luxury-gold">Free Delivery</span>
                 </div>
-                <div className="flex items-center justify-between pb-2 border-b border-luxury-border/50">
-                  <span className="text-zinc-400">Other Cities in Pakistan:</span>
-                  <span className="font-semibold text-white">Flat Rs. 250 Delivery Charge</span>
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-luxury-border/50 text-[11px] sm:text-xs">
+                  <span className="text-zinc-400 whitespace-nowrap">Other Cities in Pakistan:</span>
+                  <span className="font-semibold text-white whitespace-nowrap">Rs. 250 Delivery Charge</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-zinc-400">Estimated Delivery:</span>
