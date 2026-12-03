@@ -125,11 +125,11 @@ export default function AboutUs() {
               </h2>
 
               <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
-                At Alma Signature, we believe that fragrance is an intimate signature—an unspoken reflection of poise, refinement, and individuality. We are dedicated to delivering an elevated perfume experience grounded in the unyielding quality of pure imported oils.
+                At Alma Signature, we believe a fragrance is more than just a scent—it is your identity, your presence, and an unforgettable impression. We carefully source premium perfume oils from around the world, including France, Spain, Italy, and the UAE, to create fragrances that embody sophistication, elegance, and exceptional quality. Every creation is crafted to reflect individuality and leave a lasting impression wherever you go.
               </p>
 
               <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">
-                Rather than relying on dilute bases, each creation in our Premium and Classic collections is blended with genuine concentration to ensure persistent longevity and an aura of effortless elegance for our patrons nationwide.
+                Our vision is to make luxury fragrance experiences accessible to everyone. We combine carefully selected imported oils with quality-driven formulations to deliver exceptional fragrance performance, captivating scents, and lasting impressions. At Alma Signature, we believe you deserve premium quality, remarkable performance, and long-lasting fragrances at a reasonable price—because luxury should be experienced, not just admired.
               </p>
 
               <div className="pt-2 flex flex-wrap gap-4 text-xs text-zinc-300">
