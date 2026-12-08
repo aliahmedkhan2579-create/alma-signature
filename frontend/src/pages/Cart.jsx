@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { FiTrash2, FiPlus, FiMinus, FiShoppingBag, FiTruck, FiArrowRight } from 'react-icons/fi';
+import { Reveal } from '../components/MotionPrimitives';
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
@@ -23,16 +24,27 @@ export const Cart = () => {
     isKarachi
   } = useCart();
   const navigate = useNavigate();
+  const [removingId, setRemovingId] = useState(null);
+
+  const handleAnimatedRemove = (productId) => {
+    setRemovingId(productId);
+    setTimeout(() => {
+      removeFromCart(productId);
+      setRemovingId(null);
+    }, 200);
+  };
 
   if (cart.length === 0) {
     return (
-      <div className="page-wrapper site-container" style={{ textAlign: 'center', padding: '6rem 1rem' }}>
-        <FiShoppingBag style={{ fontSize: '4rem', color: '#333333', marginBottom: '1.5rem' }} />
+      <div className="page-wrapper site-container animate-fadeIn" style={{ textAlign: 'center', padding: '6rem 1rem' }}>
+        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-zinc-900 border border-luxury-border flex items-center justify-center">
+          <FiShoppingBag style={{ fontSize: '2.2rem', color: 'var(--color-gold)' }} />
+        </div>
         <h2 style={{ fontSize: '2rem', marginBottom: '1rem' }}>Your Shopping Bag is Empty</h2>
         <p style={{ color: 'var(--color-text-muted)', marginBottom: '2.5rem', maxWidth: '500px', margin: '0 auto 2.5rem' }}>
           Discover our 100% pure imported oil Extrait de Parfum creations and curate your luxury collection.
         </p>
-        <Link to="/shop" className="btn-gold">
+        <Link to="/shop" className="btn-sheen btn-gold">
           Explore Fragrances
         </Link>
       </div>
@@ -82,6 +94,9 @@ export const Cart = () => {
             {cart.map((item) => (
               <div
                 key={item.id}
+                className={`transition-all duration-200 ease-out ${
+                  removingId === item.id ? 'opacity-0 -translate-x-4 scale-95' : 'opacity-100 translate-x-0 scale-100'
+                }`}
                 style={{
                   display: 'flex',
                   gap: '1.25rem',
@@ -110,7 +125,9 @@ export const Cart = () => {
                       <Link to={`/product/${item.slug}`} style={{ color: '#fff' }}>{item.title}</Link>
                     </h4>
                     <button
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => handleAnimatedRemove(item.id)}
+                      aria-label={`Remove ${item.title}`}
+                      className="hover:scale-110 active:scale-90 transition-transform"
                       style={{ color: '#e53e3e', fontSize: '1.1rem', padding: '4px' }}
                     >
                       <FiTrash2 />
@@ -127,11 +144,11 @@ export const Cart = () => {
                       borderRadius: '4px',
                       backgroundColor: '#111111'
                     }}>
-                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} style={{ padding: '6px 10px', color: '#fff' }}>
+                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="hover:text-luxury-gold active:scale-90 transition-all" style={{ padding: '6px 10px', color: '#fff' }}>
                         <FiMinus />
                       </button>
-                      <span style={{ padding: '0 12px', fontSize: '0.9rem', fontWeight: 600 }}>{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} style={{ padding: '6px 10px', color: '#fff' }}>
+                      <span key={item.quantity} className="animate-badge-pop" style={{ padding: '0 12px', fontSize: '0.9rem', fontWeight: 600 }}>{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="hover:text-luxury-gold active:scale-90 transition-all" style={{ padding: '6px 10px', color: '#fff' }}>
                         <FiPlus />
                       </button>
                     </div>

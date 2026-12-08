@@ -62,7 +62,7 @@ export default function CustomerLogin() {
 
   return (
     <div className="login-page py-16 px-4 bg-luxury-black min-h-[75vh] flex items-center justify-center">
-      <div className="max-w-md w-full bg-luxury-card border border-luxury-border/80 rounded-2xl p-8 md:p-10 shadow-2xl shadow-black relative overflow-hidden">
+      <div className="animate-tab-enter max-w-md w-full bg-luxury-card border border-luxury-border/80 rounded-2xl p-8 md:p-10 shadow-2xl shadow-black relative overflow-hidden">
         {/* Top Gold Accent Ribbon */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-luxury-gold to-transparent opacity-80"></div>
 
@@ -82,7 +82,7 @@ export default function CustomerLogin() {
 
         {/* Error Notification */}
         {error && (
-          <div role="alert" className="mb-6 p-4 bg-red-950/40 border border-red-700/60 rounded-lg text-red-200 text-xs flex items-start gap-2.5">
+          <div role="alert" className="animate-fadeIn mb-6 p-4 bg-red-950/40 border border-red-700/60 rounded-lg text-red-200 text-xs flex items-start gap-2.5">
             <span className="text-red-400 font-bold text-sm">⚠️</span>
             <span className="leading-relaxed">{error}</span>
           </div>
@@ -155,7 +155,7 @@ export default function CustomerLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold uppercase tracking-wider text-xs rounded-lg hover:from-luxury-gold-light hover:to-yellow-500 transition-all disabled:opacity-50 mt-4 shadow-lg shadow-yellow-900/25 active:scale-[0.99]"
+            className="btn-sheen w-full py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold uppercase tracking-wider text-xs rounded-lg hover:from-luxury-gold-light hover:to-yellow-500 transition-all duration-300 disabled:opacity-50 mt-4 shadow-lg shadow-yellow-900/25 active:scale-[0.98]"
           >
             {loading ? 'Authenticating Patron...' : 'Sign In'}
           </button>

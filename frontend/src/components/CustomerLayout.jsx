@@ -16,6 +16,8 @@ function ScrollToTop() {
 }
 
 export default function CustomerLayout() {
+  const { pathname } = useLocation();
+
   return (
     <div className="min-h-screen flex flex-col bg-luxury-black text-luxury-text antialiased selection:bg-luxury-gold selection:text-luxury-black">
       <LuxuryLoader />
@@ -24,7 +26,9 @@ export default function CustomerLayout() {
       <Navbar />
       <CartDrawer />
       <main className="flex-1">
-        <Outlet />
+        <div key={pathname} className="animate-page-enter">
+          <Outlet />
+        </div>
       </main>
       <Footer />
       <WhatsAppFloat />

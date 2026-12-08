@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ProductCard } from '../components/ProductCard';
+import { Reveal, ProductCardSkeleton } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import { FiFeather } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -72,17 +73,17 @@ export const ClassicCollection = () => {
 
       {/* Grid */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--color-text-muted)' }}>
-          Loading Classic Collection...
-        </div>
+        <ProductCardSkeleton count={4} gridClassName="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-8" />
       ) : (
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: '2rem'
         }}>
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {products.map((p, idx) => (
+            <Reveal key={p.id} variant="scale-up" delay={Math.min(idx * 75, 360)} className="h-full">
+              <ProductCard product={p} />
+            </Reveal>
           ))}
         </div>
       )}

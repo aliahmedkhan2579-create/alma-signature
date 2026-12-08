@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HeroSection } from '../components/HeroSection';
 import { ProductCard } from '../components/ProductCard';
+import { Reveal, ProductCardSkeleton, SmoothImage } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import { use3DTilt } from '../hooks/use3DTilt';
 import { FiArrowRight, FiAward, FiShield, FiStar, FiCheck } from 'react-icons/fi';
@@ -65,10 +66,11 @@ export const Home = () => {
       {/* 2. Dual Signature Line Portals */}
       <section className="py-16 px-4 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Reveal variant="fade-up" delay={0}>
           {/* Haute Parfumerie (Premium) Card */}
           <HomeTiltCard
             maxTilt={6}
-            className="bg-gradient-to-br from-[#161616] via-[#101010] to-[#0a0a0a] border border-luxury-gold/40 hover:border-luxury-gold/70 rounded-3xl p-8 sm:p-10 flex flex-col justify-between"
+            className="h-full bg-gradient-to-br from-[#161616] via-[#101010] to-[#0a0a0a] border border-luxury-gold/40 hover:border-luxury-gold/70 rounded-3xl p-8 sm:p-10 flex flex-col justify-between transition-colors duration-300"
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-luxury-gold/10 rounded-full blur-3xl pointer-events-none" />
             <div className="space-y-3 relative z-10">
@@ -85,18 +87,20 @@ export const Home = () => {
             <div className="pt-8 relative z-10">
               <Link
                 to="/collection/premium"
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-luxury-gold hover:text-luxury-gold-light group hover:translate-x-1 transition-all"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-luxury-gold hover:text-luxury-gold-light group hover:translate-x-1 transition-all duration-300"
               >
                 <span>Explore Premium Perfumes</span>
-                <FiArrowRight />
+                <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
           </HomeTiltCard>
+          </Reveal>
 
+          <Reveal variant="fade-up" delay={120}>
           {/* Artisan Parfumerie (Classic Impressions) Card */}
           <HomeTiltCard
             maxTilt={6}
-            className="bg-gradient-to-br from-[#141414] via-[#0e0e0e] to-[#080808] border border-luxury-border/80 hover:border-luxury-gold/50 rounded-3xl p-8 sm:p-10 flex flex-col justify-between"
+            className="h-full bg-gradient-to-br from-[#141414] via-[#0e0e0e] to-[#080808] border border-luxury-border/80 hover:border-luxury-gold/50 rounded-3xl p-8 sm:p-10 flex flex-col justify-between transition-colors duration-300"
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-zinc-800/10 rounded-full blur-3xl pointer-events-none" />
             <div className="space-y-3 relative z-10">
@@ -113,35 +117,36 @@ export const Home = () => {
             <div className="pt-8 relative z-10">
               <Link
                 to="/collection/classic"
-                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-zinc-300 hover:text-luxury-gold group hover:translate-x-1 transition-all"
+                className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-zinc-300 hover:text-luxury-gold group hover:translate-x-1 transition-all duration-300"
               >
                 <span>Discover Classic Impressions</span>
-                <FiArrowRight />
+                <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
           </HomeTiltCard>
+          </Reveal>
         </div>
       </section>
 
       {/* 3. Featured Masterpieces Grid */}
       <section className="py-16 px-4 bg-[#0a0a0a] border-y border-luxury-border/80">
         <div className="max-w-7xl mx-auto space-y-12">
-          <div className="text-center space-y-3">
+          <Reveal variant="fade-up" className="text-center space-y-3">
             <span className="text-xs uppercase tracking-[0.25em] text-luxury-gold font-semibold">Curated Selection</span>
             <h2 className="font-serif text-3xl sm:text-4xl text-white font-normal">Featured Creations</h2>
             <p className="text-zinc-400 text-xs sm:text-sm max-w-xl mx-auto leading-relaxed">
               Formulated at pure Extrait de Parfum grade with 100% pure imported oils.
             </p>
-          </div>
+          </Reveal>
 
           {loading ? (
-            <div className="py-16 text-center text-luxury-gold animate-pulse text-xs uppercase tracking-widest">
-              Assembling Fragrances...
-            </div>
+            <ProductCardSkeleton count={4} />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featured.map((p) => (
-                <ProductCard key={p.id} product={p} />
+              {featured.map((p, idx) => (
+                <Reveal key={p.id} variant="scale-up" delay={idx * 85} className="h-full">
+                  <ProductCard product={p} />
+                </Reveal>
               ))}
             </div>
           )}
@@ -161,7 +166,7 @@ export const Home = () => {
       {/* 4. Heritage & Craftsmanship Story Showcase */}
       <section className="py-20 px-4 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-6">
+          <Reveal variant="fade-up" className="lg:col-span-7 space-y-6">
             <span className="inline-block px-3 py-1 bg-luxury-gold/15 border border-luxury-gold/40 text-luxury-gold text-[10px] uppercase font-bold tracking-widest rounded">
               Heritage &amp; Formulation
             </span>
@@ -191,15 +196,15 @@ export const Home = () => {
             <div className="pt-2">
               <Link
                 to="/about"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-lg hover:from-luxury-gold-light hover:to-yellow-500 transition-all shadow-lg active:scale-95"
+                className="btn-sheen group inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-lg hover:from-luxury-gold-light hover:to-yellow-500 transition-all duration-300 shadow-lg hover:shadow-luxury-gold/25 active:scale-95"
               >
                 <span>Read Our Maison Story</span>
-                <FiArrowRight />
+                <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </div>
-          </div>
+          </Reveal>
 
-          <div className="lg:col-span-5 flex justify-center">
+          <Reveal variant="scale-up" delay={140} className="lg:col-span-5 flex justify-center">
             <HomeTiltCard
               maxTilt={7}
               className="w-full max-w-sm bg-[#0a0a0a] border border-luxury-gold/40 rounded-3xl p-0 flex flex-col justify-between shadow-2xl cursor-pointer overflow-hidden"
@@ -207,7 +212,7 @@ export const Home = () => {
               <div className="w-full aspect-[4/5] bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
                 <picture className="w-full h-full flex items-center justify-center">
                   <source srcSet={craftShowcaseWebp} type="image/webp" />
-                  <img
+                  <SmoothImage
                     src={craftShowcaseWebp}
                     alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
                     loading="lazy"
@@ -224,7 +229,7 @@ export const Home = () => {
                 <span className="text-zinc-400 text-[10px] block mt-0.5">Hand-poured Artisan Collection · 50ml</span>
               </div>
             </HomeTiltCard>
-          </div>
+          </Reveal>
         </div>
       </section>
 

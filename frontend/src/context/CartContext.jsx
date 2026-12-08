@@ -16,6 +16,8 @@ export const CartProvider = ({ children }) => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [activeProductInfo, setActiveProductInfo] = useState(null);
   const [checkoutInfo, setCheckoutInfo] = useState(null);
+  const [lastAddedTimestamp, setLastAddedTimestamp] = useState(0);
+  const [lastAddedProductId, setLastAddedProductId] = useState(null);
 
   useEffect(() => {
     try {
@@ -50,6 +52,8 @@ export const CartProvider = ({ children }) => {
         ];
       }
     });
+    setLastAddedTimestamp(Date.now());
+    setLastAddedProductId(product.id);
     setIsCartOpen(true);
   };
 
@@ -100,7 +104,9 @@ export const CartProvider = ({ children }) => {
         activeProductInfo,
         setActiveProductInfo,
         checkoutInfo,
-        setCheckoutInfo
+        setCheckoutInfo,
+        lastAddedTimestamp,
+        lastAddedProductId
       }}
     >
       {children}

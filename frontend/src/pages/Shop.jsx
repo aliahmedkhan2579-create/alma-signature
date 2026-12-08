@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
+import { Reveal, ProductCardSkeleton } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import { FiFilter, FiSearch } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -113,6 +114,7 @@ export const Shop = () => {
             <button
               key={cat.slug}
               onClick={() => handleCategoryChange(cat.slug)}
+              className="transition-all duration-200 hover:border-luxury-gold/60 active:scale-95"
               style={{
                 padding: '8px 16px',
                 borderRadius: 'var(--radius-pill)',
@@ -165,11 +167,9 @@ export const Shop = () => {
 
       {/* Products Grid */}
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '4rem', color: 'var(--color-text-muted)' }}>
-          Loading fragrances...
-        </div>
+        <ProductCardSkeleton count={6} gridClassName="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-8" />
       ) : products.length === 0 ? (
-        <div style={{
+        <div className="animate-fadeIn" style={{
           textAlign: 'center',
           padding: '4rem 1rem',
           backgroundColor: '#121212',
@@ -186,7 +186,7 @@ export const Shop = () => {
               setSearchQuery('');
               setSearchParams({});
             }}
-            className="btn-gold"
+            className="btn-gold transition-all duration-200 active:scale-95"
           >
             Reset Filters
           </button>
@@ -197,8 +197,10 @@ export const Shop = () => {
           gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: '2rem'
         }}>
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} />
+          {products.map((p, idx) => (
+            <Reveal key={p.id} variant="scale-up" delay={Math.min(idx * 65, 390)} className="h-full">
+              <ProductCard product={p} />
+            </Reveal>
           ))}
         </div>
       )}

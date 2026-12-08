@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend, FiFilter, FiSearch, FiX } from 'react-icons/fi';
 import { api } from '../services/api';
+import { Reveal } from '../components/MotionPrimitives';
 
 const FRAGRANCE_OPTIONS = [
   { slug: 'all', name: 'All Fragrances' },
@@ -132,7 +133,7 @@ export const Reviews = () => {
     <div className="min-h-screen bg-luxury-black text-white pt-8 pb-20 px-4 sm:px-6">
       <div className="max-w-7xl mx-auto space-y-12">
         {/* Breadcrumb & Hero */}
-        <div className="space-y-4 text-center max-w-3xl mx-auto pt-6">
+        <Reveal variant="fade-up" className="space-y-4 text-center max-w-3xl mx-auto pt-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-luxury-gold/15 border border-luxury-gold/40 text-luxury-gold text-[10px] uppercase font-bold tracking-widest rounded">
             Client Impressions &amp; Feedback
           </div>
@@ -156,13 +157,13 @@ export const Reviews = () => {
 
             <button
               onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-2xl hover:from-luxury-gold-light hover:to-yellow-500 transition-all shadow-xl active:scale-95"
+              className="btn-sheen inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-2xl hover:from-luxury-gold-light hover:to-yellow-500 transition-all duration-300 shadow-xl hover:shadow-luxury-gold/25 active:scale-95"
             >
               <FiEdit3 className="w-4 h-4" />
               <span>Submit Your Review</span>
             </button>
           </div>
-        </div>
+        </Reveal>
 
         {/* Filter & Search Bar */}
         <div className="bg-[#121212] border border-luxury-border/80 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
@@ -233,10 +234,10 @@ export const Reviews = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredReviews.map((rev) => (
+            {filteredReviews.map((rev, idx) => (
+              <Reveal key={rev.id} variant="scale-up" delay={Math.min(idx * 65, 360)} className="h-full">
               <div
-                key={rev.id}
-                className="bg-gradient-to-b from-[#161616] via-[#121212] to-[#0d0d0d] border border-luxury-border/90 hover:border-luxury-gold/50 rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-yellow-950/10"
+                className="h-full bg-gradient-to-b from-[#161616] via-[#121212] to-[#0d0d0d] border border-luxury-border/90 hover:border-luxury-gold/50 rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-yellow-950/10"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
@@ -285,6 +286,7 @@ export const Reviews = () => {
                   </span>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
         )}

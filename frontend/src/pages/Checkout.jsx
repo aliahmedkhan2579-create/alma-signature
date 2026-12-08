@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { Reveal } from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { FiCheckCircle, FiAlertCircle, FiTruck, FiShield, FiLock, FiPrinter, FiHome } from 'react-icons/fi';
@@ -216,7 +217,7 @@ export const Checkout = () => {
       </div>
 
       {error && (
-        <div style={{
+        <div className="animate-fadeIn" style={{
           backgroundColor: 'rgba(229, 62, 62, 0.15)',
           border: '1px solid #e53e3e',
           color: '#feb2b2',
@@ -413,7 +414,7 @@ export const Checkout = () => {
 
             {/* Bank details preview note */}
             {formData.payment_method === 'bank_transfer' && (
-              <div style={{
+              <div className="animate-tab-enter" style={{
                 backgroundColor: '#1a1a1a',
                 border: '1px dashed var(--color-border-gold)',
                 padding: '1rem',
@@ -471,7 +472,7 @@ export const Checkout = () => {
           <button
             type="submit"
             disabled={loading}
-            className="btn-gold"
+            className="btn-gold btn-sheen transition-all duration-300 active:scale-[0.98]"
             style={{ width: '100%', textAlign: 'center', opacity: loading ? 0.7 : 1 }}
           >
             <FiLock /> {loading ? 'Processing Order...' : `Confirm & Place Order (Rs. ${grandTotal.toLocaleString()})`}

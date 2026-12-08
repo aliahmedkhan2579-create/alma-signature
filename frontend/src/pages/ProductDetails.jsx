@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { use3DTilt } from '../hooks/use3DTilt';
+import { Reveal, SmoothImage, ProductDetailSkeleton } from '../components/MotionPrimitives';
 import { FiShoppingBag, FiTruck, FiShield, FiRotateCcw, FiPlus, FiMinus, FiArrowLeft, FiZoomIn, FiX, FiCheckCircle } from 'react-icons/fi';
 import ProductReviews from '../components/ProductReviews';
 
@@ -15,8 +16,24 @@ export const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [activeTab, setActiveTab] = useState('notes'); // 'notes', 'craft', 'shipping'
+  const [activeTab, setActiveTab] = useState('notes');
+  const [addedFeedback, setAddedFeedback] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+
+  useEffect(() => {
+    if (!zoomOpen) return;
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setZoomOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [zoomOpen]);
+
+  useEffect(() => {
+    if (!addedFeedback) return;
+    const timer = setTimeout(() => setAddedFeedback(false), 1600);
+    return () => clearTimeout(timer);
+  }, [addedFeedback]);
 
   const { ref: bottleRef, style: bottle3DStyle, glareStyle, bind: bottle3DBind } = use3DTilt({
     maxTilt: 8,
@@ -57,11 +74,7 @@ export const ProductDetails = () => {
   }, [product, quantity, setActiveProductInfo]);
 
   if (loading) {
-    return (
-      <div className="py-24 text-center text-luxury-gold animate-pulse text-sm uppercase tracking-widest">
-        Loading Olfactory Profile...
-      </div>
-    );
+    return <ProductDetailSkeleton />;
   }
 
   if (error || !product) {
@@ -87,6 +100,11 @@ export const ProductDetails = () => {
   const nameWithoutExt = baseImg.replace(/\.[^/.]+$/, "");
   const webpFull = `/uploads/${nameWithoutExt}.webp`;
   const jpgFull = `/uploads/${baseImg}`;
+
+  const handleAddToBag = () => {
+    addToCart(product, quantity);
+    setAddedFeedback(true);
+  };
 
   const handleBuyNow = () => {
     addToCart(product, quantity);
@@ -135,9 +153,11 @@ export const ProductDetails = () => {
 
             <picture className="w-full h-full flex items-center justify-center relative z-10">
               <source srcSet={webpFull} type="image/webp" />
-              <img
+              <SmoothImage
                 src={jpgFull}
                 alt={`Authentic bottle of ${product.title || product.name}`}
+                loading="eager"
+                decoding="async"
                 className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105 cursor-zoom-in block"
                 onClick={() => setZoomOpen(true)}
                 onError={(e) => {
@@ -169,7 +189,7 @@ export const ProductDetails = () => {
         </div>
 
         {/* Right Column: Fragrance Profile & Purchase Controls */}
-        <div className="lg:col-span-6 space-y-6">
+        <Reveal variant="fade-up" delay={100} className="lg:col-span-6 space-y-6">
           <div>
             <span className="text-xs uppercase tracking-[0.2em] text-luxury-gold font-semibold block mb-2">
               {isPremium ? 'Haute Parfumerie • Private Reserve' : 'Artisan Parfumerie • Classic Line'}
@@ -219,16 +239,18 @@ export const ProductDetails = () => {
                 <button
                   type="button"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="p-2.5 text-zinc-400 hover:text-white transition-colors"
+                  className="p-2.5 text-zinc-400 hover:text-white transition-all duration-150 active:scale-90"
                   aria-label="Decrease quantity"
                 >
                   <FiMinus className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-4 font-mono text-sm font-semibold text-white">{quantity}</span>
+                <span key={quantity} className="px-4 font-mono text-sm font-semibold text-white inline-block animate-badge-pop">
+                  {quantity}
+                </span>
                 <button
                   type="button"
                   onClick={() => setQuantity(quantity + 1)}
-                  className="p-2.5 text-zinc-400 hover:text-white transition-colors"
+                  className="p-2.5 text-zinc-400 hover:text-white transition-all duration-150 active:scale-90"
                   aria-label="Increase quantity"
                 >
                   <FiPlus className="w-3.5 h-3.5" />
@@ -239,15 +261,29 @@ export const ProductDetails = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => addToCart(product, quantity)}
-                className="w-full py-3.5 border border-luxury-gold text-luxury-gold rounded-lg text-xs font-semibold uppercase tracking-widest hover:bg-luxury-gold hover:text-luxury-black transition-all flex items-center justify-center gap-2 active:scale-[0.99]"
+                onClick={handleAddToBag}
+                className={`w-full py-3.5 rounded-lg text-xs font-semibold uppercase tracking-widest transition-all duration-300 flex items-center justify-center gap-2 active:scale-[0.98] ${
+                  addedFeedback
+                    ? 'bg-emerald-950/80 border border-emerald-500/70 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.2)]'
+                    : 'border border-luxury-gold text-luxury-gold hover:bg-luxury-gold hover:text-luxury-black'
+                }`}
               >
-                <FiShoppingBag /> Add to Bag
+                {addedFeedback ? (
+                  <>
+                    <FiCheckCircle className="w-4 h-4 animate-badge-pop" />
+                    <span>Added to Bag</span>
+                  </>
+                ) : (
+                  <>
+                    <FiShoppingBag />
+                    <span>Add to Bag</span>
+                  </>
+                )}
               </button>
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="w-full py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black rounded-lg text-xs font-semibold uppercase tracking-widest hover:from-luxury-gold-light hover:to-yellow-500 transition-all shadow-lg shadow-yellow-900/25 active:scale-[0.99]"
+                className="btn-sheen w-full py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black rounded-lg text-xs font-semibold uppercase tracking-widest hover:from-luxury-gold-light hover:to-yellow-500 transition-all duration-300 shadow-lg shadow-yellow-900/25 hover:shadow-luxury-gold/25 active:scale-[0.98]"
               >
                 Instant Checkout
               </button>
@@ -277,15 +313,15 @@ export const ProductDetails = () => {
               <p className="text-[11px] text-zinc-400">Zero synthetic fillers or watered down bases</p>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       {/* Tabs: Olfactory Pyramid & Specifications */}
-      <div className="bg-luxury-card border border-luxury-border/80 rounded-2xl p-6 sm:p-10 mb-16">
+      <Reveal variant="fade-up" delay={80} className="bg-luxury-card border border-luxury-border/80 rounded-2xl p-6 sm:p-10 mb-16">
         <div className="flex border-b border-luxury-border/60 gap-8 mb-8 overflow-x-auto">
           <button
             onClick={() => setActiveTab('notes')}
-            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-colors border-b-2 whitespace-nowrap ${
+            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-all duration-200 border-b-2 whitespace-nowrap ${
               activeTab === 'notes' ? 'border-luxury-gold text-luxury-gold' : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
@@ -293,7 +329,7 @@ export const ProductDetails = () => {
           </button>
           <button
             onClick={() => setActiveTab('craft')}
-            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-colors border-b-2 whitespace-nowrap ${
+            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-all duration-200 border-b-2 whitespace-nowrap ${
               activeTab === 'craft' ? 'border-luxury-gold text-luxury-gold' : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
@@ -301,7 +337,7 @@ export const ProductDetails = () => {
           </button>
           <button
             onClick={() => setActiveTab('shipping')}
-            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-colors border-b-2 whitespace-nowrap ${
+            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-all duration-200 border-b-2 whitespace-nowrap ${
               activeTab === 'shipping' ? 'border-luxury-gold text-luxury-gold' : 'border-transparent text-zinc-400 hover:text-white'
             }`}
           >
@@ -309,6 +345,7 @@ export const ProductDetails = () => {
           </button>
         </div>
 
+        <div key={activeTab} className="animate-tab-enter">
         {activeTab === 'notes' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-5 bg-luxury-black/70 border border-luxury-border/60 rounded-xl space-y-2">
@@ -365,18 +402,24 @@ export const ProductDetails = () => {
             </div>
           </div>
         )}
-      </div>
+        </div>
+      </Reveal>
 
       {/* Verified Client Reviews & Olfactory Impressions */}
-      <ProductReviews product={product} />
+      <Reveal variant="fade-up" delay={60}>
+        <ProductReviews product={product} />
+      </Reveal>
 
       {/* Interactive High Resolution Zoom Modal */}
       {zoomOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
           onClick={() => setZoomOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="High resolution bottle preview"
         >
-          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onClick={(e) => e.stopPropagation()}>
+          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center animate-tab-enter" onClick={(e) => e.stopPropagation()}>
             <button
               onClick={() => setZoomOpen(false)}
               className="absolute -top-10 right-0 text-zinc-400 hover:text-white text-sm flex items-center gap-1.5"

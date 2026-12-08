@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiAward, FiFeather, FiStar, FiCheckCircle } from 'react-icons/fi';
 import { use3DTilt } from '../hooks/use3DTilt';
+import { Reveal, SmoothImage } from '../components/MotionPrimitives';
 
 // Assets
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -101,7 +102,7 @@ export const Collections = () => {
       <div className="max-w-7xl mx-auto space-y-20 lg:space-y-28">
 
         {/* 1. Sophisticated Luxury Hero Section */}
-        <section className="text-center relative max-w-3xl mx-auto space-y-6 pt-4">
+        <Reveal variant="fade-up" as="section" className="text-center relative max-w-3xl mx-auto space-y-6 pt-4">
           {/* Subtle Ambient Radial Glow */}
           <div
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-luxury-gold/10 rounded-full blur-[90px] pointer-events-none"
@@ -129,12 +130,13 @@ export const Collections = () => {
           <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
             Alma Signature organizes its creations into two distinct fragrance tiers. Each flacon is crafted with 100% pure imported perfume oils formulated for persistent luxury projection across Pakistan.
           </p>
-        </section>
+        </Reveal>
 
         {/* 2. Dual Distinct Collection Showcases */}
         <div className="space-y-16 lg:space-y-24">
 
           {/* Collection 1: Premium Collection */}
+          <Reveal variant="fade-up" delay={60}>
           <section
             aria-labelledby="premium-heading"
             className="relative bg-gradient-to-b from-[#141414] via-[#0f0f0f] to-[#090909] border border-luxury-gold/40 rounded-3xl overflow-hidden shadow-2xl shadow-yellow-950/20"
@@ -200,7 +202,7 @@ export const Collections = () => {
                 <div className="pt-4">
                   <Link
                     to="/collection/premium"
-                    className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 transition-all shadow-xl shadow-yellow-900/30 active:scale-[0.99] group"
+                    className="btn-sheen inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 transition-all duration-300 shadow-xl shadow-yellow-900/30 active:scale-[0.98] group"
                   >
                     <span>Explore Premium Perfumes</span>
                     <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -221,8 +223,10 @@ export const Collections = () => {
 
             </div>
           </section>
+          </Reveal>
 
           {/* Collection 2: Classic Collection */}
+          <Reveal variant="fade-up" delay={80}>
           <section
             aria-labelledby="classic-heading"
             className="relative bg-gradient-to-b from-[#121212] via-[#0e0e0e] to-[#080808] border border-luxury-border/80 rounded-3xl overflow-hidden shadow-xl"
@@ -309,10 +313,12 @@ export const Collections = () => {
 
             </div>
           </section>
+          </Reveal>
 
         </div>
 
         {/* 3. Navigation Call to Action */}
+        <Reveal variant="fade-up" delay={100}>
         <div className="bg-gradient-to-r from-luxury-card via-[#1c1c1c] to-luxury-card border border-luxury-border/80 rounded-2xl p-8 sm:p-10 text-center space-y-4">
           <h3 className="font-serif text-xl sm:text-2xl text-white font-normal">
             Looking for a Specific Fragrance Profile?
@@ -323,13 +329,14 @@ export const Collections = () => {
           <div className="pt-2">
             <Link
               to="/shop"
-              className="inline-flex items-center gap-2 px-7 py-3.5 bg-luxury-gold/15 border border-luxury-gold text-luxury-gold font-semibold text-xs uppercase tracking-widest rounded-lg hover:bg-luxury-gold hover:text-luxury-black transition-colors"
+              className="group inline-flex items-center gap-2 px-7 py-3.5 bg-luxury-gold/15 border border-luxury-gold text-luxury-gold font-semibold text-xs uppercase tracking-widest rounded-lg hover:bg-luxury-gold hover:text-luxury-black transition-all duration-300 active:scale-95"
             >
               <span>View All Fragrances in Shop</span>
-              <FiArrowRight />
+              <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
+        </Reveal>
 
       </div>
     </div>

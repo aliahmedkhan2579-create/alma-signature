@@ -20,13 +20,14 @@ export const HeroSection = () => {
       {/* 1. Ambient Gold Particle Atmosphere */}
       <GoldParticles count={25} />
 
-      {/* 2. Layered Cinematic Radial Glows */}
+      {/* 2. Layered Cinematic Radial Glows with Slow Ambient Drift */}
       <div
-        className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-luxury-gold/10 rounded-full blur-[150px] pointer-events-none"
+        className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-luxury-gold/10 rounded-full blur-[150px] pointer-events-none animate-ambient-drift"
         aria-hidden="true"
       />
       <div
-        className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[650px] h-[650px] bg-yellow-600/10 rounded-full blur-[170px] pointer-events-none"
+        className="absolute top-1/2 right-1/4 -translate-y-1/2 w-[650px] h-[650px] bg-yellow-600/10 rounded-full blur-[170px] pointer-events-none animate-ambient-drift"
+        style={{ animationDelay: '-5s' }}
         aria-hidden="true"
       />
       <div
@@ -39,7 +40,7 @@ export const HeroSection = () => {
         <div className="lg:col-span-7 space-y-7 text-left">
           
           {/* Authentic Master Logo Lockup with Gold Ambient Glow */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-5 animate-hero-up" style={{ '--stagger': '0ms' }}>
             <div className="relative">
               <div className="absolute -inset-2 bg-luxury-gold/15 rounded-full blur-xl pointer-events-none" />
               <img
@@ -61,31 +62,43 @@ export const HeroSection = () => {
 
           {/* Hero Messaging */}
           <div className="space-y-4">
-            <span className="text-luxury-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] block">
+            <span
+              className="text-luxury-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] block animate-hero-up"
+              style={{ '--stagger': '90ms' }}
+            >
               YOUR SEARCH ENDS HERE.
             </span>
-            <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-bold leading-[1.12] tracking-tight">
+            <h1
+              className="font-serif text-3xl sm:text-5xl md:text-6xl text-white font-bold leading-[1.12] tracking-tight animate-hero-up"
+              style={{ '--stagger': '180ms' }}
+            >
               Exceptional Fragrance. Remarkable Lasting.
             </h1>
-            <p className="text-luxury-gold/90 text-base sm:text-lg lg:text-xl font-light tracking-wide">
+            <p
+              className="text-luxury-gold/90 text-base sm:text-lg lg:text-xl font-light tracking-wide animate-hero-up"
+              style={{ '--stagger': '270ms' }}
+            >
               Try it once. Experience the difference.
             </p>
           </div>
 
           {/* Call to Action Button */}
-          <div className="flex flex-wrap items-center gap-4 pt-2">
+          <div
+            className="flex flex-wrap items-center gap-4 pt-2 animate-hero-up"
+            style={{ '--stagger': '360ms' }}
+          >
             <Link
               to="/shop"
-              className="px-8 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 transition-all shadow-xl shadow-yellow-900/30 active:scale-[0.99] flex items-center gap-2 group"
+              className="btn-sheen px-8 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 hover:-translate-y-0.5 transition-all duration-300 shadow-xl shadow-yellow-900/30 hover:shadow-yellow-600/30 active:scale-[0.98] flex items-center gap-2 group"
             >
               <span>Explore Our Collection</span>
-              <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <FiArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
           </div>
         </div>
 
         {/* Right Restored Product Card Showcase */}
-        <div className="lg:col-span-5 flex justify-center relative w-full">
+        <div className="lg:col-span-5 flex justify-center relative w-full animate-hero-image">
           <Link
             to="/product/executive"
             ref={ref}

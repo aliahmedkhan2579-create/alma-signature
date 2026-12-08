@@ -336,17 +336,173 @@ img {
   animation: waIconBreath 3.4s ease-in-out infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-wa-float,
-  .animate-wa-ripple,
-  .animate-wa-ripple-delay,
-  .animate-wa-icon,
-  .animate-loader-spin-3d,
-  .animate-loader-ring-cw,
-  .animate-loader-ring-ccw,
-  .animate-loader-progress {
-    animation: none !important;
+/* =====================================================================
+   LUXURY E-COMMERCE MOTION & MICRO-INTERACTION SYSTEM
+   ===================================================================== */
+
+@keyframes heroRevealUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
   }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroImageReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ambientDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(14px, -10px, 0) scale(1.06);
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cartBounce {
+  0% {
+    transform: scale(1) translateY(0);
+  }
+  35% {
+    transform: scale(1.2) translateY(-3px);
+  }
+  70% {
+    transform: scale(0.95) translateY(1px);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(0.75);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes luxuryShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-hero-up {
+  animation: heroRevealUp 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
+}
+
+.animate-hero-image {
+  animation: heroImageReveal 660ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.animate-ambient-drift {
+  animation: ambientDrift 12s ease-in-out infinite;
+}
+
+.animate-page-enter {
+  animation: pageEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-tab-enter {
+  animation: tabEnter 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cart-bounce {
+  animation: cartBounce 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-badge-pop {
+  animation: badgePop 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.luxury-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.luxury-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.08) 45%,
+    rgba(236, 200, 118, 0.14) 50%,
+    rgba(212, 175, 55, 0.08) 55%,
+    transparent 100%
+  );
+  animation: luxuryShimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Luxury CTA Subtle Sheen Sweep */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  left: 145%;
 }
 
 /* Luxury Boutique Entry Loader Animations */
@@ -406,4 +562,32 @@ img {
 .animate-loader-progress {
   transform-origin: left center;
   animation: loaderProgressBar 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-wa-float,
+  .animate-wa-ripple,
+  .animate-wa-ripple-delay,
+  .animate-wa-icon,
+  .animate-loader-spin-3d,
+  .animate-loader-ring-cw,
+  .animate-loader-ring-ccw,
+  .animate-loader-progress,
+  .animate-hero-up,
+  .animate-hero-image,
+  .animate-ambient-drift,
+  .animate-page-enter,
+  .animate-tab-enter,
+  .animate-cart-bounce,
+  .animate-badge-pop,
+  .luxury-shimmer::after {
+    animation: none !important;
+    transform: none !important;
+  }
 }

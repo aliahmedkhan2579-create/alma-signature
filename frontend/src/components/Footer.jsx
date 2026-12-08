@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Reveal } from './MotionPrimitives';
 import { FiMail, FiPhone, FiShield, FiTruck, FiRotateCcw } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
 
@@ -8,7 +9,7 @@ export const Footer = () => {
     <footer className="bg-[#070707] border-t border-luxury-border/80 pt-16 pb-10 text-xs text-zinc-400">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Core Value Props Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 mb-12 border-b border-luxury-border/50">
+        <Reveal variant="fade-up" className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 mb-12 border-b border-luxury-border/50">
           <div className="flex gap-4 items-start">
             <FiShield className="text-luxury-gold text-2xl flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
@@ -38,7 +39,7 @@ export const Footer = () => {
               </p>
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Links Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
