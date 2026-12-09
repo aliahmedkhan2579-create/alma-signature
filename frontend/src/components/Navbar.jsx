@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { FiShoppingBag, FiUser, FiSearch, FiMenu, FiX, FiShield, FiPhone } from 'react-icons/fi';
 import { useCart } from '../context/CartContext';
@@ -14,8 +14,16 @@ export const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (searchOpen && searchInputRef.current) {
+      const t = setTimeout(() => searchInputRef.current?.focus(), 60);
+      return () => clearTimeout(t);
+    }
+  }, [searchOpen]);
 
   // Close drawers/overlays cleanly on route change
   useEffect(() => {
@@ -181,10 +189,17 @@ export const Navbar = () => {
           <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto px-4 py-3 flex items-center gap-2">
             <FiSearch className="text-luxury-gold flex-shrink-0" />
             <input
+              ref={searchInputRef}
               type="search"
               placeholder="Search perfumes by name, notes (e.g. oud, amber, bergamot), or collection..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  setSearchOpen(false);
+                }
+              }}
               tabIndex={searchOpen ? 0 : -1}
               className="w-full bg-transparent border-none text-white placeholder-zinc-500 text-sm focus:outline-none"
             />

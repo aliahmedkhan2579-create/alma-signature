@@ -125,7 +125,7 @@ export const Footer = () => {
         </div>
 
         {/* Bottom Copyright */}
-        <div className="pt-8 border-t border-luxury-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
+        <div className="pt-8 pb-6 sm:pb-2 lg:pr-16 border-t border-luxury-border/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
           <p>© {new Date().getFullYear()} Alma Signature. All rights reserved. Crafted with 100% Pure Imported Perfume Oils.</p>
           <div className="flex items-center gap-4">
             <Link to="/shipping-policy" className="hover:text-zinc-300 transition-colors">Karachi: Rs. 0 / Nationwide: Rs. 250</Link>

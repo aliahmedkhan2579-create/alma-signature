@@ -34,7 +34,7 @@ export const Shop = () => {
 
   useEffect(() => {
     const fetchProducts = async () => {
-      setLoading(true);
+      if (products.length === 0) setLoading(true);
       try {
         const res = await api.getProducts({
           category: activeCategory,
@@ -198,7 +198,7 @@ export const Shop = () => {
           gap: '2rem'
         }}>
           {products.map((p, idx) => (
-            <Reveal key={p.id} variant="scale-up" delay={Math.min(idx * 65, 390)} className="h-full">
+            <Reveal key={p.id} variant="scale-up" delay={Math.min(idx * 45, 225)} duration={380} className="h-full">
               <ProductCard product={p} />
             </Reveal>
           ))}

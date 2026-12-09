@@ -9,8 +9,8 @@ export const Reveal = ({
   children,
   variant = 'fade-up',
   delay = 0,
-  duration = 520,
-  threshold = 0.08,
+  duration = 460,
+  threshold = 0.01,
   once = true,
   className = '',
   as: Component = 'div'

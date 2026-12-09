@@ -31,8 +31,8 @@ export function usePrefersReducedMotion() {
  * or when reduced motion is enabled.
  */
 export function useScrollReveal({
-  threshold = 0.08,
-  rootMargin = '0px 0px -32px 0px',
+  threshold = 0.01,
+  rootMargin = '120px 0px 240px 0px',
   once = true
 } = {}) {
   const ref = useRef(null);
@@ -55,12 +55,19 @@ export function useScrollReveal({
       return;
     }
 
-    // Immediate visibility check if already in or above initial viewport
-    const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
-      setIsVisible(true);
-      if (once) return;
-    }
+    // Immediate visibility check if already in, above, or near the initial viewport
+    const checkInitial = () => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 220 && rect.bottom > -120) {
+        setIsVisible(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (checkInitial() && once) return;
+
+    const rafId = window.requestAnimationFrame(checkInitial);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -77,7 +84,10 @@ export function useScrollReveal({
     );
 
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [prefersReduced, threshold, rootMargin, once]);
 
   return { ref, isVisible: prefersReduced || isVisible, prefersReduced };
