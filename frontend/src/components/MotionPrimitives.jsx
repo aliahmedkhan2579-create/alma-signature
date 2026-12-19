@@ -1,15 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { useScrollReveal, usePrefersReducedMotion } from '../hooks/useMotion';
 
 /**
  * Reusable scroll-triggered reveal container.
- * Variants: 'fade-up' | 'fade' | 'scale-up' | 'mask-up'
+ * Variants: 'fade-up' | 'fade' | 'scale-up' | 'mask-up' | 'editorial-mask'
  */
 export const Reveal = ({
   children,
   variant = 'fade-up',
   delay = 0,
-  duration = 460,
+  duration = 520,
   threshold = 0.01,
   once = true,
   className = '',
@@ -22,18 +23,30 @@ export const Reveal = ({
   }
 
   let hiddenTransform = 'translate3d(0, 18px, 0)';
-  if (variant === 'fade') hiddenTransform = 'translate3d(0, 0, 0)';
-  else if (variant === 'scale-up') hiddenTransform = 'translate3d(0, 10px, 0) scale(0.975)';
-  else if (variant === 'mask-up') hiddenTransform = 'translate3d(0, 24px, 0)';
+  let clipPath = undefined;
+  let transitionProp = 'opacity, transform';
+
+  if (variant === 'fade') {
+    hiddenTransform = 'translate3d(0, 0, 0)';
+  } else if (variant === 'scale-up') {
+    hiddenTransform = 'translate3d(0, 12px, 0) scale(0.975)';
+  } else if (variant === 'mask-up') {
+    hiddenTransform = 'translate3d(0, 24px, 0)';
+  } else if (variant === 'editorial-mask') {
+    hiddenTransform = 'translate3d(0, 14px, 0) scale(1.02)';
+    clipPath = isVisible ? 'inset(0% 0% 0% 0%)' : 'inset(8% 0% 8% 0%)';
+    transitionProp = 'opacity, transform, clip-path';
+  }
 
   const style = {
     opacity: isVisible ? 1 : 0,
     transform: isVisible ? 'translate3d(0, 0, 0) scale(1)' : hiddenTransform,
-    transitionProperty: 'opacity, transform',
+    ...(clipPath !== undefined ? { clipPath } : {}),
+    transitionProperty: transitionProp,
     transitionDuration: `${duration}ms`,
     transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
     transitionDelay: `${isVisible ? delay : 0}ms`,
-    willChange: isVisible ? 'auto' : 'opacity, transform'
+    willChange: isVisible ? 'auto' : transitionProp
   };
 
   return (
@@ -44,7 +57,66 @@ export const Reveal = ({
 };
 
 /**
- * Smooth Image component with subtle opacity/scale reveal on load.
+ * Champagne-gold editorial hairline rule that draws itself outward on viewport entry.
+ */
+export const HairlineRule = ({ className = '', origin = 'center', delay = 0.08 }) => {
+  const { ref, isVisible, prefersReduced } = useScrollReveal({ threshold: 0.01, once: true });
+
+  if (prefersReduced) {
+    return (
+      <div
+        className={`h-px bg-gradient-to-r from-transparent via-luxury-gold/45 to-transparent ${className}`}
+        aria-hidden="true"
+      />
+    );
+  }
+
+  return (
+    <div ref={ref} className={`overflow-hidden ${className}`} aria-hidden="true">
+      <motion.div
+        initial={{ scaleX: 0, opacity: 0 }}
+        animate={isVisible ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+        transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}
+        style={{ transformOrigin: origin }}
+        className="h-px w-full bg-gradient-to-r from-transparent via-luxury-gold/55 to-transparent"
+      />
+    </div>
+  );
+};
+
+/**
+ * Restrained scroll-linked parallax stage for selected showcase frames.
+ * Moves purely via GPU transform (`translateY`) and disables on mobile/reduced-motion.
+ */
+export const ParallaxShowcase = ({ children, distance = 26, className = '' }) => {
+  const containerRef = useRef(null);
+  const prefersReduced = usePrefersReducedMotion();
+  const isTouchOrNarrow =
+    typeof window !== 'undefined' &&
+    (window.innerWidth < 1024 || window.matchMedia?.('(pointer: coarse)').matches);
+
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ['start end', 'end start']
+  });
+
+  const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
+
+  if (prefersReduced || isTouchOrNarrow) {
+    return <div ref={containerRef} className={className}>{children}</div>;
+  }
+
+  return (
+    <div ref={containerRef} className={className}>
+      <motion.div style={{ y }} className="will-change-transform">
+        {children}
+      </motion.div>
+    </div>
+  );
+};
+
+/**
+ * Smooth Image component with subtle opacity + micro-settle reveal on load.
  * Handles already-cached images (`img.complete`) instantly with zero flash.
  */
 export const SmoothImage = ({

@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import { useCart } from '../context/CartContext';
+import { usePrefersReducedMotion } from '../hooks/useMotion';
 import { FiTrash2, FiPlus, FiMinus, FiShoppingBag, FiTruck, FiArrowRight } from 'react-icons/fi';
 import { Reveal } from '../components/MotionPrimitives';
+import { resolveProductMedia } from '../utils/productAssets';
+
+const LUXURY_EASE = [0.22, 1, 0.36, 1];
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
@@ -24,15 +29,7 @@ export const Cart = () => {
     isKarachi
   } = useCart();
   const navigate = useNavigate();
-  const [removingId, setRemovingId] = useState(null);
-
-  const handleAnimatedRemove = (productId) => {
-    setRemovingId(productId);
-    setTimeout(() => {
-      removeFromCart(productId);
-      setRemovingId(null);
-    }, 200);
-  };
+  const prefersReduced = usePrefersReducedMotion();
 
   if (cart.length === 0) {
     return (
@@ -91,74 +88,78 @@ export const Cart = () => {
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-            {cart.map((item) => (
-              <div
-                key={item.id}
-                className={`transition-all duration-200 ease-out ${
-                  removingId === item.id ? 'opacity-0 -translate-x-4 scale-95' : 'opacity-100 translate-x-0 scale-100'
-                }`}
-                style={{
-                  display: 'flex',
-                  gap: '1.25rem',
-                  alignItems: 'center',
-                  paddingBottom: '1.5rem',
-                  borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
-                }}
-              >
-                <img
-                  src={item.image_url || `/uploads/${item.thumbnail || item.image || 'executive.jpg'}`}
-                  alt={item.title}
-                  onError={(e) => { e.target.src = '/uploads/executive.jpg'; }}
+            <AnimatePresence initial={false}>
+              {cart.map((item) => (
+                <motion.div
+                  key={item.id}
+                  layout={!prefersReduced}
+                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? false : { opacity: 0, x: -24, scale: 0.96 }}
+                  transition={{ duration: 0.28, ease: LUXURY_EASE }}
                   style={{
-                    width: '90px',
-                    height: '90px',
-                    objectFit: 'contain',
-                    backgroundColor: '#0a0a0a',
-                    padding: '6px',
-                    borderRadius: '4px',
-                    border: '1px solid #282828'
+                    display: 'flex',
+                    gap: '1.25rem',
+                    alignItems: 'center',
+                    paddingBottom: '1.5rem',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.05)'
                   }}
-                />
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <h4 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>
-                      <Link to={`/product/${item.slug}`} style={{ color: '#fff' }}>{item.title}</Link>
-                    </h4>
-                    <button
-                      onClick={() => handleAnimatedRemove(item.id)}
-                      aria-label={`Remove ${item.title}`}
-                      className="hover:scale-110 active:scale-90 transition-transform"
-                      style={{ color: '#e53e3e', fontSize: '1.1rem', padding: '4px' }}
-                    >
-                      <FiTrash2 />
-                    </button>
-                  </div>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
-                    {item.concentration} • {item.volume}
-                  </p>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      border: '1px solid #333333',
+                >
+                  <img
+                    src={resolveProductMedia(item).webp300}
+                    alt={item.title}
+                    onError={(e) => { e.target.onerror = null; e.target.src = resolveProductMedia(item).fallbackUrl; }}
+                    style={{
+                      width: '90px',
+                      height: '90px',
+                      objectFit: 'contain',
+                      backgroundColor: '#0a0a0a',
+                      padding: '6px',
                       borderRadius: '4px',
-                      backgroundColor: '#111111'
-                    }}>
-                      <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="hover:text-luxury-gold active:scale-90 transition-all" style={{ padding: '6px 10px', color: '#fff' }}>
-                        <FiMinus />
-                      </button>
-                      <span key={item.quantity} className="animate-badge-pop" style={{ padding: '0 12px', fontSize: '0.9rem', fontWeight: 600 }}>{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="hover:text-luxury-gold active:scale-90 transition-all" style={{ padding: '6px 10px', color: '#fff' }}>
-                        <FiPlus />
+                      border: '1px solid #282828'
+                    }}
+                  />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <h4 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>
+                        <Link to={`/product/${item.slug}`} style={{ color: '#fff' }}>{item.title}</Link>
+                      </h4>
+                      <button
+                        onClick={() => removeFromCart(item.id)}
+                        aria-label={`Remove ${item.title}`}
+                        className="hover:scale-110 active:scale-90 transition-transform"
+                        style={{ color: '#e53e3e', fontSize: '1.1rem', padding: '4px' }}
+                      >
+                        <FiTrash2 />
                       </button>
                     </div>
-                    <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-gold)' }}>
-                      Rs. {(item.price * item.quantity).toLocaleString()}
-                    </span>
+                    <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '0.75rem' }}>
+                      {item.concentration} • {item.volume}
+                    </p>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <div style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        border: '1px solid #333333',
+                        borderRadius: '4px',
+                        backgroundColor: '#111111'
+                      }}>
+                        <button onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label="Decrease quantity" className="hover:text-luxury-gold active:scale-90 transition-all" style={{ padding: '6px 10px', color: '#fff' }}>
+                          <FiMinus />
+                        </button>
+                        <span key={item.quantity} className="animate-badge-pop" style={{ padding: '0 12px', fontSize: '0.9rem', fontWeight: 600 }}>{item.quantity}</span>
+                        <button onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label="Increase quantity" className="hover:text-luxury-gold active:scale-90 transition-all" style={{ padding: '6px 10px', color: '#fff' }}>
+                          <FiPlus />
+                        </button>
+                      </div>
+                      <span style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-gold)' }}>
+                        Rs. {(item.price * item.quantity).toLocaleString()}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </div>
-            ))}
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { ProductCard } from '../components/ProductCard';
 import { Reveal, ProductCardSkeleton } from '../components/MotionPrimitives';
 import { api } from '../services/api';
@@ -108,28 +109,31 @@ export const Shop = () => {
         justifyContent: 'space-between',
         gap: '1rem'
       }}>
-        {/* Category Filter Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.slug}
-              onClick={() => handleCategoryChange(cat.slug)}
-              className="transition-all duration-200 hover:border-luxury-gold/60 active:scale-95"
-              style={{
-                padding: '8px 16px',
-                borderRadius: 'var(--radius-pill)',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.05em',
-                backgroundColor: activeCategory === cat.slug ? 'var(--color-gold)' : '#1e1e1e',
-                color: activeCategory === cat.slug ? '#000000' : 'var(--color-text-secondary)',
-                border: activeCategory === cat.slug ? '1px solid var(--color-gold)' : '1px solid #2d2d2d'
-              }}
-            >
-              {cat.label}
-            </button>
-          ))}
+        {/* Category Filter Pills with Gliding Gold Active Pill */}
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map((cat) => {
+            const isActive = activeCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                onClick={() => handleCategoryChange(cat.slug)}
+                className={`relative px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors duration-200 border active:scale-95 ${
+                  isActive
+                    ? 'text-luxury-black border-luxury-gold'
+                    : 'text-zinc-300 bg-[#1e1e1e] border-[#2d2d2d] hover:border-luxury-gold/60 hover:text-white'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="shop-category-active"
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="absolute inset-0 rounded-full bg-luxury-gold -z-0"
+                  />
+                )}
+                <span className="relative z-10">{cat.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Sort and Search Controls */}

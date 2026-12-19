@@ -20,18 +20,21 @@ export default defineConfig({
           if (id.includes('node_modules/react-icons')) {
             return 'vendor-icons';
           }
+          if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+            return 'vendor-motion';
+          }
         }
       }
     }
+  },
+  preview: {
+    port: 4173,
+    proxy: {}
   },
   server: {
     port: 5173,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
-        changeOrigin: true
-      },
-      '/uploads': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true
       }

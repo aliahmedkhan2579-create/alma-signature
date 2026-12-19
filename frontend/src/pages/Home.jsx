@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { HeroSection } from '../components/HeroSection';
 import { ProductCard } from '../components/ProductCard';
-import { Reveal, ProductCardSkeleton, SmoothImage } from '../components/MotionPrimitives';
+import { Reveal, HairlineRule, ParallaxShowcase, ProductCardSkeleton, SmoothImage } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import { use3DTilt } from '../hooks/use3DTilt';
 import { FiArrowRight, FiAward, FiShield, FiStar, FiCheck } from 'react-icons/fi';
@@ -65,6 +65,7 @@ export const Home = () => {
 
       {/* 2. Dual Signature Line Portals */}
       <section className="py-16 px-4 max-w-7xl mx-auto">
+        <HairlineRule className="mb-12 max-w-md mx-auto" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <Reveal variant="fade-up" delay={0}>
           {/* Haute Parfumerie (Premium) Card */}
@@ -204,31 +205,38 @@ export const Home = () => {
             </div>
           </Reveal>
 
-          <Reveal variant="scale-up" delay={140} className="lg:col-span-5 flex justify-center">
-            <HomeTiltCard
-              maxTilt={7}
-              className="w-full max-w-sm bg-[#0a0a0a] border border-luxury-gold/40 rounded-3xl p-0 flex flex-col justify-between shadow-2xl cursor-pointer overflow-hidden"
-            >
-              <div className="w-full aspect-[4/5] bg-[#0a0a0a] flex items-center justify-center overflow-hidden">
-                <picture className="w-full h-full flex items-center justify-center">
-                  <source srcSet={craftShowcaseWebp} type="image/webp" />
-                  <SmoothImage
-                    src={craftShowcaseWebp}
-                    alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
-                    loading="lazy"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = '/uploads/royal-vale.jpg';
-                    }}
-                    className="w-full h-full object-contain transition-transform duration-700 hover:scale-105 block"
+          <Reveal variant="editorial-mask" delay={140} className="lg:col-span-5 flex justify-center">
+            <ParallaxShowcase distance={22} className="w-full max-w-sm">
+              <HomeTiltCard
+                maxTilt={6}
+                className="w-full bg-[#0a0a0a] border border-luxury-gold/40 rounded-3xl p-0 flex flex-col justify-between shadow-2xl cursor-pointer overflow-hidden"
+              >
+                <div className="w-full aspect-[4/5] bg-[#0a0a0a] flex items-center justify-center overflow-hidden relative">
+                  <div
+                    className="absolute inset-8 rounded-full pointer-events-none blur-2xl animate-amber-breathe"
+                    style={{ background: 'radial-gradient(circle, rgba(212,175,55,0.22) 0%, transparent 70%)' }}
+                    aria-hidden="true"
                   />
-                </picture>
-              </div>
-              <div className="w-full bg-[#0d0c0a] border-t border-luxury-gold/30 p-3.5 text-center text-xs">
-                <span className="text-luxury-gold font-semibold block text-xs uppercase tracking-widest font-serif">Royal Vale Extrait</span>
-                <span className="text-zinc-400 text-[10px] block mt-0.5">Hand-poured Artisan Collection · 50ml</span>
-              </div>
-            </HomeTiltCard>
+                  <picture className="w-full h-full flex items-center justify-center relative z-10 animate-bottle-float">
+                    <source srcSet={craftShowcaseWebp} type="image/webp" />
+                    <SmoothImage
+                      src={craftShowcaseWebp}
+                      alt="Royal Vale Extrait de Parfum Craftsmanship Showcase"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = '/uploads/royal-vale.jpg';
+                      }}
+                      className="w-full h-full object-contain transition-transform duration-700 hover:scale-105 block"
+                    />
+                  </picture>
+                </div>
+                <div className="w-full bg-[#0d0c0a] border-t border-luxury-gold/30 p-3.5 text-center text-xs">
+                  <span className="text-luxury-gold font-semibold block text-xs uppercase tracking-widest font-serif">Royal Vale Extrait</span>
+                  <span className="text-zinc-400 text-[10px] block mt-0.5">Hand-poured Artisan Collection · 50ml</span>
+                </div>
+              </HomeTiltCard>
+            </ParallaxShowcase>
           </Reveal>
         </div>
       </section>

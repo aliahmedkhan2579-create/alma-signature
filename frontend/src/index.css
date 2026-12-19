@@ -429,6 +429,35 @@ img {
   }
 }
 
+@keyframes bottleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes amberBreathe {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.04);
+  }
+}
+
+.animate-bottle-float {
+  animation: bottleFloat 6.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+.animate-amber-breathe {
+  animation: amberBreathe 7s ease-in-out infinite;
+}
+
 .animate-hero-up {
   animation: heroRevealUp 560ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
 }
@@ -561,7 +590,7 @@ img {
 
 .animate-loader-progress {
   transform-origin: left center;
-  animation: loaderProgressBar 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: loaderProgressBar 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -582,6 +611,8 @@ img {
   .animate-hero-up,
   .animate-hero-image,
   .animate-ambient-drift,
+  .animate-bottle-float,
+  .animate-amber-breathe,
   .animate-page-enter,
   .animate-tab-enter,
   .animate-cart-bounce,

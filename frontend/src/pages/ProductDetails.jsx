@@ -1,11 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'motion/react';
 import { api } from '../services/api';
 import { useCart } from '../context/CartContext';
 import { use3DTilt } from '../hooks/use3DTilt';
+import { usePrefersReducedMotion } from '../hooks/useMotion';
 import { Reveal, SmoothImage, ProductDetailSkeleton } from '../components/MotionPrimitives';
+import { resolveProductMedia } from '../utils/productAssets';
 import { FiShoppingBag, FiTruck, FiShield, FiRotateCcw, FiPlus, FiMinus, FiArrowLeft, FiZoomIn, FiX, FiCheckCircle } from 'react-icons/fi';
 import ProductReviews from '../components/ProductReviews';
+
+const LUXURY_EASE = [0.22, 1, 0.36, 1];
 
 export const ProductDetails = () => {
   const { slug } = useParams();
@@ -19,6 +24,8 @@ export const ProductDetails = () => {
   const [activeTab, setActiveTab] = useState('notes');
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [lightboxZoomed, setLightboxZoomed] = useState(false);
+  const prefersReduced = usePrefersReducedMotion();
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -95,11 +102,8 @@ export const ProductDetails = () => {
   const isSale = product.sale_price !== null && product.sale_price < product.regular_price;
   const isPremium = product.categories && product.categories.some(c => c.toLowerCase() === 'premium');
 
-  // Derive responsive WebP paths
-  const baseImg = product.image || product.thumbnail || 'executive.jpg';
-  const nameWithoutExt = baseImg.replace(/\.[^/.]+$/, "");
-  const webpFull = `/uploads/${nameWithoutExt}.webp`;
-  const jpgFull = `/uploads/${baseImg}`;
+  // Derive authentic responsive WebP & high-res studio paths
+  const { webpFull, fallbackUrl: jpgFull } = resolveProductMedia(product);
 
   const handleAddToBag = () => {
     addToCart(product, quantity);
@@ -167,9 +171,9 @@ export const ProductDetails = () => {
               />
             </picture>
 
-            {/* 3D Showcase Badge */}
+            {/* Honest Studio Portrait Label */}
             <div className="absolute bottom-4 left-4 z-20 px-3 py-1 rounded-full bg-luxury-black/80 border border-luxury-gold/30 text-[10px] text-luxury-gold font-medium tracking-wider uppercase backdrop-blur-sm pointer-events-none">
-              <span>Interactive 3D Stage</span>
+              <span>Boutique Studio Portrait</span>
             </div>
 
             {/* Zoom Inspection Button */}
@@ -319,33 +323,39 @@ export const ProductDetails = () => {
       {/* Tabs: Olfactory Pyramid & Specifications */}
       <Reveal variant="fade-up" delay={80} className="bg-luxury-card border border-luxury-border/80 rounded-2xl p-6 sm:p-10 mb-16">
         <div className="flex border-b border-luxury-border/60 gap-8 mb-8 overflow-x-auto">
-          <button
-            onClick={() => setActiveTab('notes')}
-            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-all duration-200 border-b-2 whitespace-nowrap ${
-              activeTab === 'notes' ? 'border-luxury-gold text-luxury-gold' : 'border-transparent text-zinc-400 hover:text-white'
-            }`}
-          >
-            Olfactory Pyramid
-          </button>
-          <button
-            onClick={() => setActiveTab('craft')}
-            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-all duration-200 border-b-2 whitespace-nowrap ${
-              activeTab === 'craft' ? 'border-luxury-gold text-luxury-gold' : 'border-transparent text-zinc-400 hover:text-white'
-            }`}
-          >
-            Artisan Craftsmanship
-          </button>
-          <button
-            onClick={() => setActiveTab('shipping')}
-            className={`pb-4 text-xs uppercase tracking-widest font-semibold transition-all duration-200 border-b-2 whitespace-nowrap ${
-              activeTab === 'shipping' ? 'border-luxury-gold text-luxury-gold' : 'border-transparent text-zinc-400 hover:text-white'
-            }`}
-          >
-            Logistics &amp; Guarantee
-          </button>
+          {[
+            { id: 'notes', label: 'Olfactory Pyramid' },
+            { id: 'craft', label: 'Artisan Craftsmanship' },
+            { id: 'shipping', label: 'Logistics & Guarantee' }
+          ].map((tab) => {
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative pb-4 text-xs uppercase tracking-widest font-semibold transition-colors duration-200 whitespace-nowrap ${
+                  active ? 'text-luxury-gold' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                <span>{tab.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="product-tab-indicator"
+                    transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-luxury-gold"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
-        <div key={activeTab} className="animate-tab-enter">
+        <motion.div
+          key={activeTab}
+          initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: LUXURY_EASE }}
+        >
         {activeTab === 'notes' && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="p-5 bg-luxury-black/70 border border-luxury-border/60 rounded-xl space-y-2">
@@ -402,7 +412,7 @@ export const ProductDetails = () => {
             </div>
           </div>
         )}
-        </div>
+        </motion.div>
       </Reveal>
 
       {/* Verified Client Reviews & Olfactory Impressions */}
@@ -411,32 +421,61 @@ export const ProductDetails = () => {
       </Reveal>
 
       {/* Interactive High Resolution Zoom Modal */}
-      {zoomOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn"
-          onClick={() => setZoomOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="High resolution bottle preview"
-        >
-          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center animate-tab-enter" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setZoomOpen(false)}
-              className="absolute -top-10 right-0 text-zinc-400 hover:text-white text-sm flex items-center gap-1.5"
+      <AnimatePresence>
+        {zoomOpen && (
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={prefersReduced ? false : { opacity: 0 }}
+            transition={{ duration: 0.28, ease: LUXURY_EASE }}
+            className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={() => {
+              setZoomOpen(false);
+              setLightboxZoomed(false);
+            }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="High resolution bottle preview"
+          >
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={prefersReduced ? false : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.32, ease: LUXURY_EASE }}
+              className="relative max-w-4xl max-h-[90vh] flex flex-col items-center"
+              onClick={(e) => e.stopPropagation()}
             >
-              <FiX className="w-5 h-5" /> Close Inspection
-            </button>
-            <img
-              src={jpgFull}
-              alt={product.title || product.name}
-              className="max-h-[80vh] w-auto object-contain rounded-xl border border-luxury-gold/40 shadow-2xl drop-shadow-[0_20px_40px_rgba(212,175,55,0.2)]"
-            />
-            <span className="text-xs text-luxury-gold mt-3 font-serif">
-              {product.title || product.name} — Full High-Resolution Studio Photography
-            </span>
-          </div>
-        </div>
-      )}
+              <div className="absolute -top-10 left-0 right-0 flex items-center justify-between text-xs">
+                <span className="text-zinc-400">
+                  {lightboxZoomed ? 'Click bottle to reset zoom' : 'Click bottle to inspect closer detail'}
+                </span>
+                <button
+                  onClick={() => {
+                    setZoomOpen(false);
+                    setLightboxZoomed(false);
+                  }}
+                  className="text-zinc-400 hover:text-white text-sm flex items-center gap-1.5"
+                >
+                  <FiX className="w-5 h-5" /> Close Inspection
+                </button>
+              </div>
+              <div className="overflow-hidden rounded-xl border border-luxury-gold/40 bg-[#080808] shadow-2xl">
+                <img
+                  src={jpgFull}
+                  alt={product.title || product.name}
+                  onClick={() => setLightboxZoomed((prev) => !prev)}
+                  className={`max-h-[78vh] w-auto object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    lightboxZoomed ? 'scale-125 cursor-zoom-out' : 'scale-100 cursor-zoom-in'
+                  }`}
+                />
+              </div>
+              <span className="text-xs text-luxury-gold mt-3 font-serif">
+                {product.title || product.name} — High-Resolution Studio Photography
+              </span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

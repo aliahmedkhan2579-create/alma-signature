@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiAward, FiFeather, FiStar, FiCheckCircle } from 'react-icons/fi';
 import { use3DTilt } from '../hooks/use3DTilt';
-import { Reveal, SmoothImage } from '../components/MotionPrimitives';
+import { Reveal, HairlineRule, SmoothImage } from '../components/MotionPrimitives';
 
 // Assets
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -16,7 +16,7 @@ import dreamNightWebp from '../assets/dream-night.webp';
 import mauveWebp from '../assets/mauve.webp';
 import senoritaWebp from '../assets/senorita.webp';
 
-const FlaconCard3D = ({ img, alt, tierTitle, fragrances, isPremium = true }) => {
+const FlaconShowcaseCard = ({ img, alt, tierTitle, fragrances, isPremium = true }) => {
   const { ref, style, glareStyle, bind, isHovered } = use3DTilt({
     maxTilt: 7,
     perspective: 1000,
@@ -73,9 +73,9 @@ const FlaconCard3D = ({ img, alt, tierTitle, fragrances, isPremium = true }) => 
         </span>
       </div>
 
-      {/* 3D Showcase Badge */}
+      {/* Authentic Studio Portrait Badge */}
       <div className="absolute top-4 right-4 z-20 px-2.5 py-0.5 rounded-full bg-luxury-black/80 border border-luxury-gold/30 text-[9px] text-luxury-gold font-medium tracking-wider uppercase backdrop-blur-sm pointer-events-none">
-        <span>3D Stage</span>
+        <span>Maison Portrait</span>
       </div>
     </div>
   );
@@ -131,6 +131,8 @@ export const Collections = () => {
             Alma Signature organizes its creations into two distinct fragrance tiers. Each flacon is crafted with 100% pure imported perfume oils formulated for persistent luxury projection across Pakistan.
           </p>
         </Reveal>
+
+        <HairlineRule className="max-w-lg mx-auto" />
 
         {/* 2. Dual Distinct Collection Showcases */}
         <div className="space-y-16 lg:space-y-24">
@@ -210,9 +212,9 @@ export const Collections = () => {
                 </div>
               </div>
 
-              {/* Right Column: Visual Showcase & 3D Flacon Stage */}
+              {/* Right Column: Visual Showcase Portrait */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                <FlaconCard3D
+                <FlaconShowcaseCard
                   img={executiveWebp}
                   alt="Premium Collection Showcase: Executive Extrait de Parfum"
                   tierTitle="Haute Parfumerie"
@@ -300,9 +302,9 @@ export const Collections = () => {
                 </div>
               </div>
 
-              {/* Right Column: Visual Showcase & 3D Flacon Stage */}
+              {/* Right Column: Visual Showcase Portrait */}
               <div className="lg:col-span-5 flex flex-col items-center justify-center">
-                <FlaconCard3D
+                <FlaconShowcaseCard
                   img={blueSecretsWebp}
                   alt="Classic Collection Showcase: Blue Secret Extrait de Parfum"
                   tierTitle="Artisan Parfumerie"

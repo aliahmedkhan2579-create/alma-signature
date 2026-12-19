@@ -1,5 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 
@@ -39,18 +40,22 @@ const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 
 const RouteFallback = () => (
-  <div className="min-h-[50vh] flex items-center justify-center bg-luxury-black text-luxury-gold text-xs uppercase tracking-widest animate-pulse">
-    Loading...
+  <div className="min-h-[60vh] flex flex-col items-center justify-center bg-[#070707] text-luxury-gold gap-3">
+    <div className="w-8 h-8 rounded-full border border-luxury-gold/30 border-t-luxury-gold animate-spin" aria-hidden="true" />
+    <span className="text-[11px] uppercase tracking-[0.26em] text-zinc-400 font-serif">
+      Preparing Atelier
+    </span>
   </div>
 );
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <CartProvider>
-          <Suspense fallback={<RouteFallback />}>
-            <Routes>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AuthProvider>
+          <CartProvider>
+            <Suspense fallback={<RouteFallback />}>
+              <Routes>
               {/* Customer Storefront Routes */}
               <Route element={<CustomerLayout />}>
                 <Route path="/" element={<Home />} />
@@ -114,5 +119,6 @@ export default function App() {
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
+    </MotionConfig>
   );
 }
