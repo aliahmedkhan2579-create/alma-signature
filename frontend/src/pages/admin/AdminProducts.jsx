@@ -110,10 +110,14 @@ export default function AdminProducts() {
       // Category matching
       let matchesCategory = true;
       if (selectedCategory !== 'all') {
-        const catSlugs = prod.category_slugs || [];
-        const catNames = prod.categories || [];
-        matchesCategory = catSlugs.includes(selectedCategory.toLowerCase()) || 
-                          catNames.map(c => c.toLowerCase()).includes(selectedCategory.toLowerCase());
+        const catSlugs = (prod.category_slugs || []).map(s => String(s).toLowerCase());
+        const catNames = (prod.categories || []).map(c => String(c).toLowerCase());
+        const target = selectedCategory.toLowerCase();
+        if (target === 'female' || target === 'women') {
+          matchesCategory = catSlugs.includes('female') || catSlugs.includes('women') || catNames.includes('female') || catNames.includes('women');
+        } else {
+          matchesCategory = catSlugs.includes(target) || catNames.includes(target);
+        }
       }
 
       // Stock filter matching

@@ -65,12 +65,13 @@ export const Footer = () => {
               Signature Portfolios
             </h4>
             <ul className="space-y-2.5">
-              <li><Link to="/shop" className="hover:text-luxury-gold transition-colors">All 9 Master Perfumes</Link></li>
+              <li><Link to="/shop" className="hover:text-luxury-gold transition-colors">All Master Perfumes</Link></li>
               <li><Link to="/collection/premium" className="hover:text-luxury-gold transition-colors text-yellow-300">Haute Parfumerie (Premium Perfumes)</Link></li>
               <li><Link to="/collection/classic" className="hover:text-luxury-gold transition-colors">Artisan Parfumerie (Classic Impressions)</Link></li>
+              <li><Link to="/collection/impressions" className="hover:text-luxury-gold transition-colors">Signature Impressions</Link></li>
               <li><Link to="/collections" className="hover:text-luxury-gold transition-colors">Curated Series</Link></li>
               <li><Link to="/shop?category=men" className="hover:text-luxury-gold transition-colors">Men's Extrait</Link></li>
-              <li><Link to="/shop?category=women" className="hover:text-luxury-gold transition-colors">Women's Extrait</Link></li>
+              <li><Link to="/shop?category=female" className="hover:text-luxury-gold transition-colors">Female Extrait</Link></li>
               <li><Link to="/shop?category=unisex" className="hover:text-luxury-gold transition-colors">Unisex Accords</Link></li>
             </ul>
           </div>

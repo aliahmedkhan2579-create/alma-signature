@@ -157,7 +157,7 @@ export const Home = () => {
               to="/shop"
               className="inline-flex items-center gap-2 px-8 py-3.5 border border-luxury-gold text-luxury-gold text-xs uppercase font-semibold tracking-widest rounded-lg hover:bg-luxury-gold hover:text-luxury-black transition-all shadow-lg active:scale-95"
             >
-              <span>View All 9 Fragrances</span>
+              <span>View All Fragrances</span>
               <FiArrowRight />
             </Link>
           </div>

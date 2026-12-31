@@ -92,6 +92,22 @@ const normalizeOrder = (order) => {
   };
 };
 
+const matchesProductCategory = (product, rawCategory) => {
+  if (!rawCategory || rawCategory === 'all') return true;
+  const target = String(rawCategory).toLowerCase().trim();
+  const slugs = (product.category_slugs || []).map((s) => String(s).toLowerCase());
+  const names = (product.categories || []).map((n) => String(n).toLowerCase());
+  const allTokens = new Set([...slugs, ...names]);
+
+  if (target === 'female' || target === 'women') {
+    return allTokens.has('female') || allTokens.has('women');
+  }
+  if (target === 'impression' || target === 'impressions') {
+    return allTokens.has('impression') || allTokens.has('impressions');
+  }
+  return allTokens.has(target);
+};
+
 // Safe request wrapper that talks to real backend or falls back cleanly
 async function safeRequest(endpoint, options = {}, fallbackFn = null) {
   try {
@@ -188,12 +204,7 @@ export const api = {
         if (!error && Array.isArray(data) && data.length > 0) {
           let list = data;
           if (params.category && params.category !== 'all') {
-            const cat = params.category.toLowerCase();
-            list = list.filter(p => {
-              const slugs = (p.category_slugs || []).map(s => s.toLowerCase());
-              const names = (p.categories || []).map(n => n.toLowerCase());
-              return slugs.includes(cat) || names.includes(cat);
-            });
+            list = list.filter((p) => matchesProductCategory(p, params.category));
           }
           if (params.search && params.search.trim()) {
             const q = params.search.toLowerCase().trim();
@@ -223,12 +234,7 @@ export const api = {
 
       // Category filter
       if (params.category && params.category !== 'all') {
-        const cat = params.category.toLowerCase();
-        list = list.filter(p => {
-          const slugs = (p.category_slugs || []).map(s => s.toLowerCase());
-          const names = (p.categories || []).map(n => n.toLowerCase());
-          return slugs.includes(cat) || names.includes(cat);
-        });
+        list = list.filter((p) => matchesProductCategory(p, params.category));
       }
 
       // Search filter

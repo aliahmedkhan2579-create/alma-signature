@@ -100,7 +100,16 @@ export const ProductDetails = () => {
   }
 
   const isSale = product.sale_price !== null && product.sale_price < product.regular_price;
-  const isPremium = product.categories && product.categories.some(c => c.toLowerCase() === 'premium');
+  const catLower = (product.categories || []).map(c => String(c).toLowerCase());
+  const slugLower = (product.category_slugs || []).map(s => String(s).toLowerCase());
+  const isPremium = catLower.includes('premium') || slugLower.includes('premium');
+  const isImpression = catLower.includes('impression') || catLower.includes('impressions') || slugLower.includes('impression');
+  const badgeLabel = isPremium ? 'Haute Parfumerie' : isImpression ? 'Signature Impression' : 'Artisan Parfumerie';
+  const tierSubtitle = isPremium
+    ? 'Haute Parfumerie • Private Reserve'
+    : isImpression
+    ? 'Signature Impression • Alma Collection'
+    : 'Artisan Parfumerie • Classic Line';
 
   // Derive authentic responsive WebP & high-res studio paths
   const { webpFull, fallbackUrl: jpgFull } = resolveProductMedia(product);
@@ -149,9 +158,9 @@ export const ProductDetails = () => {
               </span>
             )}
 
-            {isPremium && (
+            {(isPremium || isImpression) && (
               <span className="absolute top-4 right-4 z-20 px-3 py-1 bg-luxury-gold/20 border border-luxury-gold/60 text-yellow-300 text-xs uppercase font-bold tracking-wider rounded-lg backdrop-blur-sm">
-                Haute Parfumerie
+                {badgeLabel}
               </span>
             )}
 
@@ -196,7 +205,7 @@ export const ProductDetails = () => {
         <Reveal variant="fade-up" delay={100} className="lg:col-span-6 space-y-6">
           <div>
             <span className="text-xs uppercase tracking-[0.2em] text-luxury-gold font-semibold block mb-2">
-              {isPremium ? 'Haute Parfumerie • Private Reserve' : 'Artisan Parfumerie • Classic Line'}
+              {tierSubtitle}
             </span>
             <h1 className="font-serif text-3xl sm:text-4xl text-white font-normal tracking-tight">
               {product.title || product.name}

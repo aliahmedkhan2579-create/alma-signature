@@ -38,7 +38,11 @@ export const ProductCard = ({ product }) => {
   };
 
   const isSale = product.sale_price !== null && product.sale_price < product.regular_price;
-  const isPremium = product.categories && product.categories.some(c => c.toLowerCase() === 'premium');
+  const catLower = (product.categories || []).map(c => String(c).toLowerCase());
+  const slugLower = (product.category_slugs || []).map(s => String(s).toLowerCase());
+  const isPremium = catLower.includes('premium') || slugLower.includes('premium');
+  const isImpression = catLower.includes('impression') || catLower.includes('impressions') || slugLower.includes('impression');
+  const tierLabel = isPremium ? 'Haute Parfumerie' : isImpression ? 'Signature Impression' : 'Artisan Parfumerie';
 
   // Derive authentic responsive WebP paths via bundled asset registry
   const { webp300, webp600, fallbackUrl: jpgFull } = resolveProductMedia(product);
@@ -63,7 +67,7 @@ export const ProductCard = ({ product }) => {
       {/* Top Badges */}
       <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
         <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-luxury-black/90 border border-luxury-gold/40 text-luxury-gold backdrop-blur-md transition-colors duration-300 group-hover:border-luxury-gold/75">
-          {isPremium ? 'Haute Parfumerie' : 'Artisan Parfumerie'}
+          {tierLabel}
         </span>
 
         {isSale && (

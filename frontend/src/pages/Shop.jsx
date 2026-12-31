@@ -11,14 +11,22 @@ const CATEGORIES = [
   { slug: 'all', label: 'All Fragrances' },
   { slug: 'premium', label: 'Premium Perfumes' },
   { slug: 'classic', label: 'Classic Impressions' },
+  { slug: 'impression', label: 'Impressions' },
   { slug: 'men', label: 'Men' },
-  { slug: 'women', label: 'Women' },
+  { slug: 'female', label: 'Female' },
   { slug: 'unisex', label: 'Unisex' }
 ];
 
+const normalizeCategoryParam = (raw) => {
+  const clean = (raw || 'all').toLowerCase().trim();
+  if (clean === 'women') return 'female';
+  if (clean === 'impressions') return 'impression';
+  return clean || 'all';
+};
+
 export const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialCategory = searchParams.get('category') || 'all';
+  const initialCategory = normalizeCategoryParam(searchParams.get('category'));
   const initialSearch = searchParams.get('search') || '';
   const initialSort = searchParams.get('sort') || '';
 
@@ -29,7 +37,7 @@ export const Shop = () => {
   const [sortOption, setSortOption] = useState(initialSort);
 
   useEffect(() => {
-    setActiveCategory(searchParams.get('category') || 'all');
+    setActiveCategory(normalizeCategoryParam(searchParams.get('category')));
     setSearchQuery(searchParams.get('search') || '');
   }, [searchParams]);
 

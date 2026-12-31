@@ -107,7 +107,8 @@ export const Navbar = () => {
       dropdown: [
         { label: 'All Portfolios', desc: 'Complete Maison Overview', path: '/collections' },
         { label: 'Premium Perfumes', desc: 'Haute Parfumerie Reserve', path: '/collection/premium' },
-        { label: 'Classic Impressions', desc: 'Refined Daily Signatures', path: '/collection/classic' }
+        { label: 'Classic Impressions', desc: 'Refined Daily Signatures', path: '/collection/classic' },
+        { label: 'Signature Impressions', desc: 'Men · Unisex · Female', path: '/collection/impressions' }
       ]
     },
     { label: 'Reviews', path: '/reviews' },

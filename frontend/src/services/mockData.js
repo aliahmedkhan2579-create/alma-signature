@@ -21,21 +21,28 @@ export const INITIAL_CATEGORIES = [
     name: "Men",
     slug: "men",
     description: "Distinctive masculine fragrances crafted with bold woods, leather, and fresh aromatics.",
-    product_count: 3
+    product_count: 5
   },
   {
     id: 4,
-    name: "Women",
-    slug: "women",
+    name: "Female",
+    slug: "female",
     description: "Enchanting feminine fragrances showcasing opulent florals, velvety fruits, and sweet ambers.",
-    product_count: 3
+    product_count: 2
   },
   {
     id: 5,
     name: "Unisex",
     slug: "unisex",
     description: "Artisan master blends balanced harmoniously for all sophisticated connoisseurs.",
-    product_count: 3
+    product_count: 2
+  },
+  {
+    id: 6,
+    name: "Impressions",
+    slug: "impression",
+    description: "Curated Alma Signature Impressions across Men, Unisex, and Female scent profiles.",
+    product_count: 0
   }
 ];
 
@@ -61,9 +68,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "casaroma.jpg",
     image: "casaroma.jpg",
     is_featured: true,
-    category_slugs: ["premium", "unisex"],
-    category_names: "Premium,Unisex",
-    categories: ["Premium", "Unisex"],
+    category_slugs: ["premium", "men"],
+    category_names: "Premium,Men",
+    categories: ["Premium", "Men"],
     image_url: "/uploads/casaroma.jpg"
   },
   {
@@ -87,9 +94,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "dream-night.jpg",
     image: "dream-night.jpg",
     is_featured: false,
-    category_slugs: ["classic", "women"],
-    category_names: "Classic,Women",
-    categories: ["Classic", "Women"],
+    category_slugs: ["classic", "unisex"],
+    category_names: "Classic,Unisex",
+    categories: ["Classic", "Unisex"],
     image_url: "/uploads/dream-night.jpg"
   },
   {
@@ -113,9 +120,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "extreme-black.jpg",
     image: "extreme-black.jpg",
     is_featured: true,
-    category_slugs: ["premium", "unisex"],
-    category_names: "Premium,Unisex",
-    categories: ["Premium", "Unisex"],
+    category_slugs: ["premium", "men"],
+    category_names: "Premium,Men",
+    categories: ["Premium", "Men"],
     image_url: "/uploads/extreme-black.jpg"
   },
   {
@@ -165,9 +172,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "senorita.jpg",
     image: "senorita.jpg",
     is_featured: false,
-    category_slugs: ["classic", "women"],
-    category_names: "Classic,Women",
-    categories: ["Classic", "Women"],
+    category_slugs: ["classic", "female"],
+    category_names: "Classic,Female",
+    categories: ["Classic", "Female"],
     image_url: "/uploads/senorita.jpg"
   },
   {
@@ -191,9 +198,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "blue-secrets.jpg",
     image: "blue-secrets.jpg",
     is_featured: false,
-    category_slugs: ["classic", "men"],
-    category_names: "Classic,Men",
-    categories: ["Classic", "Men"],
+    category_slugs: ["classic", "unisex"],
+    category_names: "Classic,Unisex",
+    categories: ["Classic", "Unisex"],
     image_url: "/uploads/blue-secrets.jpg"
   },
   {
@@ -217,9 +224,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "mauve.jpg",
     image: "mauve.jpg",
     is_featured: false,
-    category_slugs: ["classic", "women"],
-    category_names: "Classic,Women",
-    categories: ["Classic", "Women"],
+    category_slugs: ["classic", "female"],
+    category_names: "Classic,Female",
+    categories: ["Classic", "Female"],
     image_url: "/uploads/mauve.jpg"
   },
   {
@@ -243,9 +250,9 @@ export const INITIAL_PRODUCTS = [
     thumbnail: "royal-vale.jpg",
     image: "royal-vale.jpg",
     is_featured: true,
-    category_slugs: ["premium", "unisex"],
-    category_names: "Premium,Unisex",
-    categories: ["Premium", "Unisex"],
+    category_slugs: ["premium", "men"],
+    category_names: "Premium,Men",
+    categories: ["Premium", "Men"],
     image_url: "/uploads/royal-vale.jpg"
   },
   {
