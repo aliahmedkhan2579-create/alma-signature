@@ -21,28 +21,28 @@ export const INITIAL_CATEGORIES = [
     name: "Men",
     slug: "men",
     description: "Distinctive masculine fragrances crafted with bold woods, leather, and fresh aromatics.",
-    product_count: 5
+    product_count: 22
   },
   {
     id: 4,
     name: "Female",
     slug: "female",
     description: "Enchanting feminine fragrances showcasing opulent florals, velvety fruits, and sweet ambers.",
-    product_count: 2
+    product_count: 9
   },
   {
     id: 5,
     name: "Unisex",
     slug: "unisex",
     description: "Artisan master blends balanced harmoniously for all sophisticated connoisseurs.",
-    product_count: 2
+    product_count: 5
   },
   {
     id: 6,
     name: "Impressions",
     slug: "impression",
     description: "Curated Alma Signature Impressions across Men, Unisex, and Female scent profiles.",
-    product_count: 0
+    product_count: 27
   }
 ];
 
@@ -283,6 +283,73 @@ export const INITIAL_PRODUCTS = [
   }
 ];
 
+const IMPRESSION_SPECS = [
+  { id: 10, title: "Alma Signature Impression - Versace Eros", price: 2500, gender: "Men" },
+  { id: 11, title: "Alma Signature Impression - Ombre Nomade", price: 2800, gender: "Men" },
+  { id: 12, title: "Alma Signature Impression - Mont Tobacco", price: 3100, gender: "Men" },
+  { id: 13, title: "Alma Signature Impression - Dunhill Icon", price: 2700, gender: "Men" },
+  { id: 14, title: "Alma Signature Impression - Tam Dao", price: 2800, gender: "Men" },
+  { id: 15, title: "Alma Signature Impression - Imperial Valley", price: 2700, gender: "Men" },
+  { id: 16, title: "Alma Signature Impression - Eternity Men", price: 2300, gender: "Men" },
+  { id: 17, title: "Alma Signature Impression - Creed Silver Mountain", price: 2300, gender: "Men" },
+  { id: 18, title: "Alma Signature Impression - One Million", price: 2500, gender: "Men" },
+  { id: 19, title: "Alma Signature Impression - Issey Miyake", price: 2500, gender: "Men" },
+  { id: 20, title: "Alma Signature Impression - Janan Sport", price: 2600, gender: "Men" },
+  { id: 21, title: "Alma Signature Impression - Dior Sauvage", price: 3100, gender: "Men" },
+  { id: 22, title: "Alma Signature Impression - Mancera Red Tobacco", price: 2700, gender: "Men" },
+  { id: 23, title: "Alma Signature Impression - Le Male Elixir", price: 2600, gender: "Men" },
+  { id: 24, title: "Alma Signature Impression - Hugo Boss", price: 2100, gender: "Men" },
+  { id: 25, title: "Alma Signature Impression - Ameer ul Oud", price: 2500, gender: "Men" },
+  { id: 26, title: "Alma Signature Impression - Ghilaf-e-Kaaba", price: 2700, gender: "Men" },
+  { id: 27, title: "Alma Signature Impression - Baccarat Rouge 540", price: 3200, gender: "Unisex" },
+  { id: 28, title: "Alma Signature Impression - Oud Maracuja", price: 2600, gender: "Unisex" },
+  { id: 29, title: "Alma Signature Impression - Bleu de Chanel", price: 2600, gender: "Unisex" },
+  { id: 30, title: "Alma Signature Impression - Versace Bright Crystal", price: 2200, gender: "Female" },
+  { id: 31, title: "Alma Signature Impression - Jasmin des Anges", price: 2700, gender: "Female" },
+  { id: 32, title: "Alma Signature Impression - Romance by Ralph Lauren", price: 2600, gender: "Female" },
+  { id: 33, title: "Alma Signature Impression - Gucci Flora", price: 2100, gender: "Female" },
+  { id: 34, title: "Alma Signature Impression - YSL Libre", price: 2400, gender: "Female" },
+  { id: 35, title: "Alma Signature Impression - Bombshell", price: 2100, gender: "Female" },
+  { id: 36, title: "Alma Signature Impression - My Way", price: 2400, gender: "Female" }
+];
+
+IMPRESSION_SPECS.forEach((spec, idx) => {
+  const slug = spec.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+  const genderLower = spec.gender.toLowerCase();
+  const skuNum = String(idx + 1).padStart(2, '0');
+
+  INITIAL_PRODUCTS.push({
+    id: spec.id,
+    title: spec.title,
+    name: spec.title,
+    slug,
+    short_desc: `${spec.title} — crafted with 100% pure imported perfume oils in a 50ml golden-cap Eau de Parfum bottle.`,
+    short_description: `${spec.title} — crafted with 100% pure imported perfume oils in a 50ml golden-cap Eau de Parfum bottle.`,
+    description: `${spec.title} is an Alma Signature Impression Eau de Parfum carefully crafted with pure imported oils to deliver lasting projection and refined character.`,
+    top_notes: null,
+    heart_notes: null,
+    base_notes: null,
+    concentration: "Eau de Parfum",
+    volume: "50ml / 1.7 fl oz",
+    regular_price: spec.price,
+    sale_price: null,
+    price: spec.price,
+    sku: `ALMA-IMP-${skuNum}`,
+    stock_quantity: 50,
+    stock_status: "instock",
+    thumbnail: "impression-bottle.png",
+    image: "impression-bottle.png",
+    is_featured: false,
+    category_slugs: ["impression", genderLower],
+    category_names: `Impression,${spec.gender}`,
+    categories: ["Impression", spec.gender],
+    image_url: "/uploads/impression-bottle.png"
+  });
+});
+
 export const DEMO_ADMIN_USER = {
   id: 1,
   name: "Alma Admin",
@@ -300,7 +367,7 @@ export const DEMO_STATS = {
   completed_orders: 0,
   cancelled_orders: 0,
   total_sales: 0,
-  total_products: 9,
+  total_products: 36,
   total_customers: 0,
   low_stock_count: 0,
   pending_returns: 0,

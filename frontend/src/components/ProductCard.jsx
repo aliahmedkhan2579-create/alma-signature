@@ -44,8 +44,8 @@ export const ProductCard = ({ product }) => {
   const isImpression = catLower.includes('impression') || catLower.includes('impressions') || slugLower.includes('impression');
   const tierLabel = isPremium ? 'Haute Parfumerie' : isImpression ? 'Signature Impression' : 'Artisan Parfumerie';
 
-  // Derive authentic responsive WebP paths via bundled asset registry
-  const { webp300, webp600, fallbackUrl: jpgFull } = resolveProductMedia(product);
+  // Derive authentic responsive WebP or exact PNG paths via bundled asset registry
+  const { webp300, webp600, fallbackUrl: jpgFull, isExactRaster } = resolveProductMedia(product);
 
   return (
     <div
@@ -92,14 +92,16 @@ export const ProductCard = ({ product }) => {
         />
 
         <picture className="w-full h-full flex items-center justify-center relative z-10">
-          <source
-            srcSet={`${webp300} 300w, ${webp600} 600w`}
-            sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 25vw"
-            type="image/webp"
-          />
+          {!isExactRaster && (
+            <source
+              srcSet={`${webp300} 300w, ${webp600} 600w`}
+              sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 25vw"
+              type="image/webp"
+            />
+          )}
           <SmoothImage
             src={webp600}
-            alt={`Authentic bottle of ${product.title || product.name} Extrait de Parfum`}
+            alt={`Authentic bottle of ${product.title || product.name} ${isImpression ? 'Eau de Parfum' : 'Extrait de Parfum'}`}
             loading="lazy"
             decoding="async"
             className="w-full h-full object-contain transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.045] block"
@@ -138,7 +140,7 @@ export const ProductCard = ({ product }) => {
             )}
           </div>
           <span className="text-[10px] text-zinc-400 uppercase tracking-widest font-mono">
-            50ml Extrait
+            {isImpression ? '50ml EDP' : '50ml Extrait'}
           </span>
         </div>
 

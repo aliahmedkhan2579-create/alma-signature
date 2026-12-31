@@ -210,7 +210,7 @@ export const Shop = () => {
           gap: '2rem'
         }}>
           {products.map((p, idx) => (
-            <Reveal key={p.id} variant="scale-up" delay={Math.min(idx * 45, 225)} duration={380} className="h-full">
+            <Reveal key={p.id} variant="scale-up" delay={Math.min((idx % 4) * 45, 135)} duration={360} className="h-full">
               <ProductCard product={p} />
             </Reveal>
           ))}

@@ -111,8 +111,8 @@ export const ProductDetails = () => {
     ? 'Signature Impression • Alma Collection'
     : 'Artisan Parfumerie • Classic Line';
 
-  // Derive authentic responsive WebP & high-res studio paths
-  const { webpFull, fallbackUrl: jpgFull } = resolveProductMedia(product);
+  // Derive authentic responsive WebP or exact PNG studio paths
+  const { webpFull, fallbackUrl: jpgFull, isExactRaster } = resolveProductMedia(product);
 
   const handleAddToBag = () => {
     addToCart(product, quantity);
@@ -165,7 +165,7 @@ export const ProductDetails = () => {
             )}
 
             <picture className="w-full h-full flex items-center justify-center relative z-10">
-              <source srcSet={webpFull} type="image/webp" />
+              {!isExactRaster && <source srcSet={webpFull} type="image/webp" />}
               <SmoothImage
                 src={jpgFull}
                 alt={`Authentic bottle of ${product.title || product.name}`}
@@ -197,7 +197,7 @@ export const ProductDetails = () => {
           </div>
 
           <p className="text-center text-xs text-zinc-500">
-            ✨ Authentic Alma Signature Bottle Photography · Pure Extrait 50ml
+            ✨ {isImpression ? 'Authentic Alma Signature Impression Photography · 50ml Eau de Parfum' : 'Authentic Alma Signature Bottle Photography · Pure Extrait 50ml'}
           </p>
         </div>
 
@@ -211,7 +211,7 @@ export const ProductDetails = () => {
               {product.title || product.name}
             </h1>
             <p className="text-xs text-zinc-400 mt-1 font-mono">
-              SKU: {product.sku || 'ALM-EXT-100'} • Extrait de Parfum (35% Oil Concentration)
+              SKU: {product.sku || 'ALM-EXT-100'} • {isImpression ? `${product.concentration || 'Eau de Parfum'} • 50ml` : 'Extrait de Parfum (35% Oil Concentration)'}
             </p>
           </div>
 
@@ -371,7 +371,7 @@ export const ProductDetails = () => {
               <span className="text-[10px] uppercase tracking-widest text-luxury-gold font-semibold block">Opening Notes</span>
               <h3 className="font-serif text-base text-white">Top Accord</h3>
               <p className="text-xs text-zinc-300 leading-relaxed">
-                {product.top_notes || 'Zesty Italian Bergamot, Pink Peppercorn, Crisp French Apple'}
+                {product.top_notes || 'Balanced Top Aromatic Opening Crafted with 100% Pure Imported Oils'}
               </p>
               <span className="text-[11px] text-zinc-500 block pt-1">Radiates for first 15–30 minutes</span>
             </div>
@@ -380,7 +380,7 @@ export const ProductDetails = () => {
               <span className="text-[10px] uppercase tracking-widest text-luxury-gold font-semibold block">Heart Bouquet</span>
               <h3 className="font-serif text-base text-white">Heart Accord</h3>
               <p className="text-xs text-zinc-300 leading-relaxed">
-                {product.heart_notes || 'Smoky Birch Wood, Moroccan Jasmine, Patchouli Resins'}
+                {product.heart_notes || 'Signature Core Perfume Accord Formulated for Refinement'}
               </p>
               <span className="text-[11px] text-zinc-500 block pt-1">Develops between 1–4 hours</span>
             </div>
@@ -389,9 +389,9 @@ export const ProductDetails = () => {
               <span className="text-[10px] uppercase tracking-widest text-luxury-gold font-semibold block">Enduring Soul</span>
               <h3 className="font-serif text-base text-white">Base Accord</h3>
               <p className="text-xs text-zinc-300 leading-relaxed">
-                {product.base_notes || 'Aged Grey Ambergris, Pure Musk, Oakmoss, Warm Vanilla'}
+                {product.base_notes || 'Warm Long-Lasting Fixatives Crafted for Enduring Sillage'}
               </p>
-              <span className="text-[11px] text-zinc-500 block pt-1">Persists on skin &amp; fabric for 12–16+ hours</span>
+              <span className="text-[11px] text-zinc-500 block pt-1">Persists on skin &amp; fabric with lasting projection</span>
             </div>
           </div>
         )}
@@ -402,7 +402,9 @@ export const ProductDetails = () => {
               Each bottle of <strong className="text-white">{product.title || product.name}</strong> is formulated with 100% pure imported perfume oils sourced from premier European and Middle Eastern extraction houses.
             </p>
             <p>
-              By hand-pouring at pure Extrait concentration (up to 35% oil to carrier ratio), we eliminate harsh alcoholic top notes, allowing rich natural resins and botanicals to bloom intimately with your body heat.
+              {isImpression
+                ? 'Formulated as part of our Alma Signature Impression Eau de Parfum portfolio, this creation delivers remarkable lasting power, smooth dry-down, and unmistakable everyday sophistication.'
+                : 'By hand-pouring at pure Extrait concentration (up to 35% oil to carrier ratio), we eliminate harsh alcoholic top notes, allowing rich natural resins and botanicals to bloom intimately with your body heat.'}
             </p>
           </div>
         )}

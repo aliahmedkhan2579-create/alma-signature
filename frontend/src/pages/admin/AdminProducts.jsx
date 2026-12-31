@@ -23,7 +23,8 @@ export default function AdminProducts() {
     { value: 'millionaire.jpg', name: 'Millionaire', desc: 'Cognac Gold Decanter' },
     { value: 'extreme-black.jpg', name: 'Extreme Black', desc: 'Midnight Noir Flacon' },
     { value: 'dream-night.jpg', name: 'Dream Night', desc: 'Amethyst Purple Flacon' },
-    { value: 'casaroma.jpg', name: 'Casaroma', desc: 'Warm Amber Octagonal Decanter' }
+    { value: 'casaroma.jpg', name: 'Casaroma', desc: 'Warm Amber Octagonal Decanter' },
+    { value: 'impression-bottle.png', name: 'Alma Signature Impression', desc: 'Golden-Cap Impression Eau de Parfum Flacon' }
   ];
 
   // Add / Edit Modal State

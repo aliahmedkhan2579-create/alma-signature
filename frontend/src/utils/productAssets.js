@@ -46,6 +46,8 @@ import senorita600 from '../assets/senorita-600w.webp';
 import senoritaFull from '../assets/senorita.webp';
 import senoritaJpg from '../assets/senorita.jpg';
 
+import impressionBottlePng from '../assets/impression-bottle.png';
+
 const OFFICIAL_MEDIA_MAP = {
   'blue-secrets': { webp300: blueSecrets300, webp600: blueSecrets600, webpFull: blueSecretsFull, fallbackUrl: blueSecretsJpg },
   casaroma: { webp300: casaroma300, webp600: casaroma600, webpFull: casaromaFull, fallbackUrl: casaromaJpg },
@@ -55,7 +57,8 @@ const OFFICIAL_MEDIA_MAP = {
   mauve: { webp300: mauve300, webp600: mauve600, webpFull: mauveFull, fallbackUrl: mauveJpg },
   millionaire: { webp300: millionaire300, webp600: millionaire600, webpFull: millionaireFull, fallbackUrl: millionaireJpg },
   'royal-vale': { webp300: royalVale300, webp600: royalVale600, webpFull: royalValeFull, fallbackUrl: royalValeJpg },
-  senorita: { webp300: senorita300, webp600: senorita600, webpFull: senoritaFull, fallbackUrl: senoritaJpg }
+  senorita: { webp300: senorita300, webp600: senorita600, webpFull: senoritaFull, fallbackUrl: senoritaJpg },
+  'impression-bottle': { webp300: impressionBottlePng, webp600: impressionBottlePng, webpFull: impressionBottlePng, fallbackUrl: impressionBottlePng, isExactRaster: true }
 };
 
 export function resolveProductMedia(productOrFilename) {
