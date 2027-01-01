@@ -98,7 +98,22 @@ export const Shop = () => {
         <h1 style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>
           Explore The <span className="text-gradient">Fragrance Collection</span>
         </h1>
-        <p style={{ color: 'var(--color-text-muted)', maxWidth: '650px', margin: '0 auto', fontSize: '0.95rem' }}>
+        <p
+          style={{
+            color: 'var(--color-text-muted)',
+            fontSize: '0.95rem',
+            lineHeight: 1.65,
+            textAlign: 'center',
+            width: '100%',
+            boxSizing: 'border-box',
+            maxWidth: '640px',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            paddingLeft: '1rem',
+            paddingRight: '1rem',
+            textWrap: 'balance'
+          }}
+        >
           Crafted with 100% Pure Imported Perfume Oils. Discover your personal signature scent in high-potency Extrait de Parfum.
         </p>
       </div>
