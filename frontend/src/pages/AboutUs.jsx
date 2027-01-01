@@ -1,56 +1,32 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiShield, FiAward, FiClock, FiStar, FiCheckCircle } from 'react-icons/fi';
-import { use3DTilt } from '../hooks/use3DTilt';
-import { Reveal } from '../components/MotionPrimitives';
 
 // Assets
 import masterLogo from '../assets/alma-master-logo-tight.webp';
 import royalValeWebp from '../assets/royal-vale.webp';
-import executiveWebp from '../assets/executive.webp';
 
-// 3D Pillar Card
-const PillarCard3D = ({ val }) => {
-  const { ref, style, glareStyle, bind, isHovered } = use3DTilt({
-    maxTilt: 6,
-    perspective: 800,
-    scale: 1.02,
-    speed: 400,
-    glare: true
-  });
+// Pillar Card
+const PillarCard = ({ val }) => (
+  <div className="bg-gradient-to-b from-[#141414] via-[#0f0f0f] to-[#0a0a0a] border border-luxury-border/80 hover:border-luxury-gold/45 rounded-2xl p-8 space-y-5 transition-colors duration-250 relative overflow-hidden">
+    {/* Accent Watermark Number */}
+    <span className="absolute top-4 right-6 text-4xl font-serif font-bold text-zinc-800/40 select-none">
+      {val.number}
+    </span>
 
-  return (
-    <div
-      ref={ref}
-      style={style}
-      {...bind}
-      className={`bg-gradient-to-b from-[#141414] via-[#0f0f0f] to-[#0a0a0a] border rounded-2xl p-8 space-y-5 transition-all duration-300 relative overflow-hidden transform-gpu cursor-pointer ${
-        isHovered
-          ? 'border-luxury-gold/70 shadow-2xl shadow-yellow-950/20'
-          : 'border-luxury-border/80 hover:border-luxury-gold/40'
-      }`}
-    >
-      <div className="absolute inset-0 pointer-events-none rounded-2xl z-20" style={glareStyle} />
-      
-      {/* Accent Watermark Number */}
-      <span className="absolute top-4 right-6 text-4xl font-serif font-bold text-zinc-800/40 select-none group-hover:text-luxury-gold/15 transition-colors">
-        {val.number}
-      </span>
-
-      <div className="w-12 h-12 rounded-xl bg-luxury-gold/10 border border-luxury-gold/30 flex items-center justify-center group-hover:bg-luxury-gold/20 transition-colors">
-        {val.icon}
-      </div>
-
-      <h3 className="font-serif text-xl text-white font-normal group-hover:text-luxury-gold transition-colors">
-        {val.title}
-      </h3>
-
-      <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
-        {val.description}
-      </p>
+    <div className="w-12 h-12 rounded-xl bg-luxury-gold/10 border border-luxury-gold/30 flex items-center justify-center">
+      {val.icon}
     </div>
-  );
-};
+
+    <h3 className="font-serif text-xl text-white font-normal">
+      {val.title}
+    </h3>
+
+    <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed">
+      {val.description}
+    </p>
+  </div>
+);
 
 export default function AboutUs() {
   const brandValues = [
@@ -82,19 +58,13 @@ export default function AboutUs() {
       <div className="max-w-6xl mx-auto space-y-20 lg:space-y-28">
 
         {/* 1. Hero Section */}
-        <Reveal variant="fade-up" as="section" className="text-center relative max-w-3xl mx-auto space-y-6 pt-4">
-          {/* Subtle Ambient Radial Glow */}
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-luxury-gold/10 rounded-full blur-[90px] pointer-events-none"
-            aria-hidden="true"
-          />
-
+        <section className="text-center relative max-w-3xl mx-auto space-y-6 pt-4">
           {/* Maison Master Brand Logo */}
           <div className="flex justify-center mb-3">
             <img
               src={masterLogo}
               alt="Alma Signature — Crafted with 100% Pure Imported Perfume Oils for a Lasting Impression"
-              className="w-[140px] sm:w-[150px] max-w-[155px] h-auto mx-auto object-contain filter drop-shadow-[0_3px_14px_rgba(212,175,55,0.35)] hover:scale-[1.02] transition-transform duration-300"
+              className="w-[140px] sm:w-[150px] max-w-[155px] h-auto mx-auto object-contain"
             />
           </div>
 
@@ -110,10 +80,10 @@ export default function AboutUs() {
           <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto font-light">
             Crafted with 100% Pure Imported Perfume Oils for a Lasting Impression.
           </p>
-        </Reveal>
+        </section>
 
         {/* 2. Brand Introduction Section */}
-        <Reveal variant="fade-up" delay={60} as="section" className="bg-gradient-to-b from-[#141414] via-[#0f0f0f] to-[#090909] border border-luxury-gold/30 rounded-3xl p-8 sm:p-12 lg:p-16 relative overflow-hidden shadow-2xl">
+        <section className="bg-gradient-to-b from-[#141414] via-[#0f0f0f] to-[#090909] border border-luxury-gold/30 rounded-3xl p-8 sm:p-12 lg:p-16 relative overflow-hidden shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
             {/* Left Narrative */}
@@ -151,13 +121,13 @@ export default function AboutUs() {
 
             {/* Right Visual Flacon */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-sm bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e] border border-luxury-gold/25 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center group overflow-hidden">
+              <div className="luxury-hero-stage relative w-full max-w-sm bg-gradient-to-b from-[#1c1c1c] to-[#0e0e0e] border border-luxury-gold/25 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center overflow-hidden">
                 <picture className="w-full aspect-square flex items-center justify-center">
                   <source srcSet={royalValeWebp} type="image/webp" />
                   <img
                     src={royalValeWebp}
                     alt="Alma Signature Craftsmanship: Royal Vale Flacon"
-                    className="max-h-[280px] w-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.9)] group-hover:scale-105 transition-transform duration-500"
+                    className="luxury-hero-img max-h-[280px] w-auto object-contain"
                   />
                 </picture>
                 <span className="text-xs font-serif text-luxury-gold uppercase tracking-widest mt-4">
@@ -167,11 +137,11 @@ export default function AboutUs() {
             </div>
 
           </div>
-        </Reveal>
+        </section>
 
         {/* 3. Verified Brand Values Section */}
         <section aria-labelledby="brand-values-heading" className="space-y-10">
-          <Reveal variant="fade-up" className="text-center space-y-3">
+          <div className="text-center space-y-3">
             <span className="text-xs uppercase tracking-[0.25em] text-luxury-gold font-semibold">
               Foundational Standards
             </span>
@@ -181,24 +151,17 @@ export default function AboutUs() {
             <p className="text-zinc-400 text-xs sm:text-sm max-w-xl mx-auto">
               Three essential principles define every bottle that leaves our atelier.
             </p>
-          </Reveal>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {brandValues.map((val, idx) => (
-              <Reveal key={val.number} variant="scale-up" delay={idx * 90}>
-                <PillarCard3D val={val} />
-              </Reveal>
+            {brandValues.map((val) => (
+              <PillarCard key={val.number} val={val} />
             ))}
           </div>
         </section>
 
         {/* 4. Closing Call to Action Section */}
-        <Reveal variant="fade-up" as="section" className="bg-gradient-to-r from-luxury-card via-[#181818] to-luxury-card border border-luxury-gold/40 rounded-3xl p-10 sm:p-14 text-center space-y-6 relative overflow-hidden shadow-2xl">
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-luxury-gold/10 rounded-full blur-[100px] pointer-events-none"
-            aria-hidden="true"
-          />
-
+        <section className="bg-gradient-to-r from-luxury-card via-[#181818] to-luxury-card border border-luxury-gold/40 rounded-3xl p-10 sm:p-14 text-center space-y-6 relative overflow-hidden shadow-2xl">
           <span className="text-xs uppercase tracking-[0.25em] text-luxury-gold font-semibold block">
             Begin Your Olfactory Journey
           </span>
@@ -214,13 +177,13 @@ export default function AboutUs() {
           <div className="pt-2">
             <Link
               to="/shop"
-              className="btn-sheen inline-flex items-center gap-3 px-9 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 transition-all duration-300 shadow-xl shadow-yellow-900/30 hover:shadow-luxury-gold/25 active:scale-[0.98] group"
+              className="inline-flex items-center gap-3 px-9 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl border border-luxury-gold/40 hover:brightness-105 transition-[filter,transform] duration-200 active:scale-[0.99] group"
             >
               <span>Explore The Fragrance Shop</span>
-              <FiArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <FiArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
           </div>
-        </Reveal>
+        </section>
 
       </div>
     </div>

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { ProductCard } from '../components/ProductCard';
-import { Reveal, ProductCardSkeleton } from '../components/MotionPrimitives';
+import { ProductCardSkeleton } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import { FiFilter, FiSearch } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -117,7 +116,7 @@ export const Shop = () => {
         justifyContent: 'space-between',
         gap: '1rem'
       }}>
-        {/* Category Filter Pills with Gliding Gold Active Pill */}
+        {/* Category Filter Pills */}
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.slug;
@@ -125,20 +124,13 @@ export const Shop = () => {
               <button
                 key={cat.slug}
                 onClick={() => handleCategoryChange(cat.slug)}
-                className={`relative px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-colors duration-200 border active:scale-95 ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider transition-[background-color,border-color,color,transform] duration-200 border active:scale-[0.99] ${
                   isActive
-                    ? 'text-luxury-black border-luxury-gold'
+                    ? 'bg-luxury-gold text-luxury-black border-luxury-gold'
                     : 'text-zinc-300 bg-[#1e1e1e] border-[#2d2d2d] hover:border-luxury-gold/60 hover:text-white'
                 }`}
               >
-                {isActive && (
-                  <motion.span
-                    layoutId="shop-category-active"
-                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-full bg-luxury-gold -z-0"
-                  />
-                )}
-                <span className="relative z-10">{cat.label}</span>
+                {cat.label}
               </button>
             );
           })}
@@ -198,7 +190,7 @@ export const Shop = () => {
               setSearchQuery('');
               setSearchParams({});
             }}
-            className="btn-gold transition-all duration-200 active:scale-95"
+            className="btn-gold"
           >
             Reset Filters
           </button>
@@ -209,10 +201,8 @@ export const Shop = () => {
           gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: '2rem'
         }}>
-          {products.map((p, idx) => (
-            <Reveal key={p.id} variant="scale-up" delay={Math.min((idx % 4) * 45, 135)} duration={360} className="h-full">
-              <ProductCard product={p} />
-            </Reveal>
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
           ))}
         </div>
       )}

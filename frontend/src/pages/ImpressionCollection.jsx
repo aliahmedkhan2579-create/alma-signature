@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
-import { Reveal, ProductCardSkeleton } from '../components/MotionPrimitives';
+import { ProductCardSkeleton } from '../components/MotionPrimitives';
 import { api } from '../services/api';
 import { FiDroplet, FiArrowRight } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -74,7 +74,7 @@ export const ImpressionCollection = () => {
       {loading ? (
         <ProductCardSkeleton count={4} gridClassName="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-8" />
       ) : products.length === 0 ? (
-        <Reveal variant="fade-up" className="text-center py-16 px-6 bg-[#121212] border border-luxury-border rounded-2xl max-w-2xl mx-auto space-y-4">
+        <div className="text-center py-16 px-6 bg-[#121212] border border-luxury-border rounded-2xl max-w-2xl mx-auto space-y-4">
           <h2 className="font-serif text-2xl text-white font-normal">
             Impression Collection Preparing for Launch
           </h2>
@@ -84,23 +84,21 @@ export const ImpressionCollection = () => {
           <div className="pt-2">
             <Link
               to="/shop"
-              className="btn-sheen inline-flex items-center gap-2 px-7 py-3 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-lg hover:from-luxury-gold-light hover:to-yellow-500 transition-all"
+              className="btn-gold text-xs"
             >
               <span>Browse Shop Fragrances</span>
               <FiArrowRight />
             </Link>
           </div>
-        </Reveal>
+        </div>
       ) : (
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
           gap: '2rem'
         }}>
-          {products.map((p, idx) => (
-            <Reveal key={p.id} variant="scale-up" delay={Math.min((idx % 4) * 45, 135)} duration={360} className="h-full">
-              <ProductCard product={p} />
-            </Reveal>
+          {products.map((p) => (
+            <ProductCard key={p.id} product={p} />
           ))}
         </div>
       )}

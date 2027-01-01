@@ -1,6 +1,5 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { MotionConfig } from 'motion/react';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 
@@ -51,8 +50,7 @@ const RouteFallback = () => (
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <BrowserRouter>
+    <BrowserRouter>
         <AuthProvider>
           <CartProvider>
             <Suspense fallback={<RouteFallback />}>
@@ -121,6 +119,5 @@ export default function App() {
         </CartProvider>
       </AuthProvider>
     </BrowserRouter>
-    </MotionConfig>
   );
 }

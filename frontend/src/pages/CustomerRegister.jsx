@@ -277,7 +277,7 @@ export default function CustomerRegister() {
           <button
             type="submit"
             disabled={loading}
-            className="btn-sheen w-full py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold uppercase tracking-wider text-xs rounded-lg hover:from-luxury-gold-light hover:to-yellow-500 transition-all duration-300 disabled:opacity-50 mt-4 shadow-lg shadow-yellow-900/25 active:scale-[0.98]"
+            className="w-full py-3.5 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold uppercase tracking-wider text-xs rounded-lg border border-luxury-gold/40 hover:brightness-105 transition-[filter,transform] duration-200 disabled:opacity-50 mt-4 active:scale-[0.99]"
           >
             {loading ? 'Creating Account...' : 'Complete Registration'}
           </button>

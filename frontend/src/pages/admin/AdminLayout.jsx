@@ -72,7 +72,7 @@ export default function AdminLayout() {
               {backendStatus.checked ? (
                 backendStatus.isRealBackend ? (
                   <div className="flex items-center gap-2 text-[10px] text-emerald-400 font-mono">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>Live Database Sync</span>
                   </div>
                 ) : (
@@ -87,7 +87,7 @@ export default function AdminLayout() {
                 )
               ) : (
                 <div className="flex items-center gap-1.5 text-[10px] text-zinc-500 font-mono">
-                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-600 animate-ping" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-zinc-600" />
                   <span>Checking Engine...</span>
                 </div>
               )}

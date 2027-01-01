@@ -20,9 +20,6 @@ export default defineConfig({
           if (id.includes('node_modules/react-icons')) {
             return 'vendor-icons';
           }
-          if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
-            return 'vendor-motion';
-          }
         }
       }
     }

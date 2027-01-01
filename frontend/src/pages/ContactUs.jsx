@@ -13,7 +13,6 @@ import {
   FiFileText
 } from 'react-icons/fi';
 import { api } from '../services/api';
-import { Reveal } from '../components/MotionPrimitives';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 export default function ContactUs() {
@@ -100,17 +99,12 @@ export default function ContactUs() {
       <div className="max-w-7xl mx-auto space-y-16 lg:space-y-24">
 
         {/* 1. Hero Section */}
-        <Reveal variant="fade-up" as="section" className="text-center relative max-w-3xl mx-auto space-y-5 pt-4">
-          <div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-luxury-gold/10 rounded-full blur-[90px] pointer-events-none"
-            aria-hidden="true"
-          />
-
+        <section className="text-center relative max-w-3xl mx-auto space-y-5 pt-4">
           <div className="flex justify-center mb-3">
             <img
               src={masterLogo}
               alt="Alma Signature — Crafted with 100% Pure Imported Perfume Oils"
-              className="w-[125px] sm:w-[135px] max-w-[140px] h-auto mx-auto object-contain filter drop-shadow-[0_3px_12px_rgba(212,175,55,0.35)]"
+              className="w-[125px] sm:w-[135px] max-w-[140px] h-auto mx-auto object-contain"
             />
           </div>
 
@@ -125,13 +119,13 @@ export default function ContactUs() {
           <p className="text-zinc-300 text-sm sm:text-base leading-relaxed max-w-2xl mx-auto">
             Connect with Alma Signature for assistance with your perfume orders and enquiries.
           </p>
-        </Reveal>
+        </section>
 
         {/* 2. Main Two-Column Layout: Contact Information Cards & Contact Form */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
 
           {/* Left Column: Verified Contact Information Cards (lg:col-span-5) */}
-          <Reveal variant="fade-up" delay={60} className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5 space-y-6">
 
             {/* Email Card */}
             <div className="bg-luxury-card border border-luxury-border/80 hover:border-luxury-gold/40 rounded-2xl p-6 sm:p-7 space-y-3 transition-colors">
@@ -235,10 +229,10 @@ export default function ContactUs() {
               </p>
             </div>
 
-          </Reveal>
+          </div>
 
           {/* Right Column: Premium Contact Form (lg:col-span-7) */}
-          <Reveal variant="fade-up" delay={140} className="lg:col-span-7 bg-luxury-card border border-luxury-border/80 rounded-3xl p-8 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden">
+          <div className="lg:col-span-7 bg-luxury-card border border-luxury-border/80 rounded-3xl p-8 sm:p-10 lg:p-12 shadow-2xl relative overflow-hidden">
             <div className="space-y-2 mb-8">
               <span className="text-xs uppercase tracking-[0.2em] text-luxury-gold font-semibold block">
                 Direct Inquiry Form
@@ -419,26 +413,26 @@ export default function ContactUs() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="btn-sheen w-full sm:w-auto inline-flex items-center justify-center gap-3 px-9 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-400 transition-all duration-300 shadow-xl shadow-yellow-900/30 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-9 py-4 bg-gradient-to-r from-luxury-gold via-yellow-500 to-yellow-600 text-luxury-black font-semibold text-xs sm:text-sm uppercase tracking-widest rounded-xl border border-luxury-gold/40 hover:brightness-105 transition-[filter,transform] duration-200 active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
                   {loading ? (
                     <span>Delivering Inquiry...</span>
                   ) : (
                     <>
                       <span>Transmit Inquiry</span>
-                      <FiSend className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                      <FiSend className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </>
                   )}
                 </button>
               </div>
 
             </form>
-          </Reveal>
+          </div>
 
         </div>
 
         {/* 3. Customer Assistance & Policy Links Navigation */}
-        <Reveal variant="fade-up" as="section" className="bg-gradient-to-r from-luxury-card via-[#151515] to-luxury-card border border-luxury-border/80 rounded-3xl p-8 sm:p-12 space-y-8">
+        <section className="bg-gradient-to-r from-luxury-card via-[#151515] to-luxury-card border border-luxury-border/80 rounded-3xl p-8 sm:p-12 space-y-8">
           <div className="text-center space-y-2">
             <span className="text-xs uppercase tracking-[0.2em] text-luxury-gold font-semibold block">
               Concierge Guidance
@@ -518,7 +512,7 @@ export default function ContactUs() {
               </Link>
             </div>
           </div>
-        </Reveal>
+        </section>
 
       </div>
     </div>

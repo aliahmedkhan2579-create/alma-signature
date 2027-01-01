@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend, FiArrowRight, FiX } from 'react-icons/fi';
 import { api } from '../services/api';
-import { Reveal } from './MotionPrimitives';
 
 const FRAGRANCE_OPTIONS = [
   { slug: 'casaroma', name: 'Alma Signature – Casaroma' },
@@ -114,11 +113,9 @@ export const HomeReviews = () => {
 
   return (
     <section className="py-20 px-4 bg-gradient-to-b from-[#0a0a0a] via-[#0e0e0e] to-[#0a0a0a] border-t border-luxury-border/80 relative overflow-hidden" id="customer-reviews">
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-luxury-gold/5 blur-[120px] rounded-full pointer-events-none" />
-
       <div className="max-w-7xl mx-auto relative z-10 space-y-12">
         {/* Section Header */}
-        <Reveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-luxury-border/60">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-luxury-border/60">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="px-3 py-1 bg-luxury-gold/15 border border-luxury-gold/40 text-luxury-gold text-[10px] uppercase font-bold tracking-widest rounded">
@@ -149,13 +146,13 @@ export const HomeReviews = () => {
 
             <button
               onClick={() => setShowModal(true)}
-              className="btn-sheen inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-xl hover:from-luxury-gold-light hover:to-yellow-500 transition-all duration-300 shadow-lg hover:shadow-luxury-gold/20 active:scale-95"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-luxury-gold to-yellow-600 text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-xl border border-luxury-gold/40 hover:brightness-105 transition-[filter,transform] duration-200 active:scale-[0.99]"
             >
               <FiEdit3 className="w-4 h-4" />
               <span>Submit Your Review</span>
             </button>
           </div>
-        </Reveal>
+        </div>
 
         {/* Reviews Grid */}
         {loading ? (
@@ -178,10 +175,10 @@ export const HomeReviews = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedReviews.map((rev, idx) => (
-              <Reveal key={rev.id} variant="scale-up" delay={Math.min(idx * 70, 350)} className="h-full">
+            {displayedReviews.map((rev) => (
               <div
-                className="h-full bg-gradient-to-b from-[#161616] via-[#121212] to-[#0d0d0d] border border-luxury-border/90 hover:border-luxury-gold/50 rounded-2xl p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-yellow-950/10"
+                key={rev.id}
+                className="h-full bg-gradient-to-b from-[#161616] via-[#121212] to-[#0d0d0d] border border-luxury-border/90 hover:border-luxury-gold/45 rounded-2xl p-6 flex flex-col justify-between transition-colors duration-250"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
@@ -230,7 +227,6 @@ export const HomeReviews = () => {
                   </span>
                 </div>
               </div>
-              </Reveal>
             ))}
           </div>
         )}
@@ -239,7 +235,7 @@ export const HomeReviews = () => {
         <div className="text-center pt-2">
           <Link
             to="/reviews"
-            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-luxury-gold hover:text-luxury-gold-light group hover:translate-x-1 transition-all"
+            className="inline-flex items-center gap-2 text-xs uppercase tracking-widest font-semibold text-luxury-gold hover:text-luxury-gold-light group transition-colors duration-200"
           >
             <span>View All Client Impressions &amp; Full Reviews Page</span>
             <FiArrowRight />

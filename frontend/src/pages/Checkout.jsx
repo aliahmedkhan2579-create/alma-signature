@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { Reveal } from '../components/MotionPrimitives';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { FiCheckCircle, FiAlertCircle, FiTruck, FiShield, FiLock, FiPrinter, FiHome } from 'react-icons/fi';
@@ -472,7 +471,7 @@ export const Checkout = () => {
           <button
             type="submit"
             disabled={loading}
-            className="btn-gold btn-sheen transition-all duration-300 active:scale-[0.98]"
+            className="btn-gold"
             style={{ width: '100%', textAlign: 'center', opacity: loading ? 0.7 : 1 }}
           >
             <FiLock /> {loading ? 'Processing Order...' : `Confirm & Place Order (Rs. ${grandTotal.toLocaleString()})`}

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Reveal } from './MotionPrimitives';
 import { FiMail, FiPhone, FiShield, FiTruck, FiRotateCcw } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
 
@@ -9,7 +8,7 @@ export const Footer = () => {
     <footer className="bg-[#070707] border-t border-luxury-border/80 pt-16 pb-10 text-xs text-zinc-400">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Core Value Props Row */}
-        <Reveal variant="fade-up" className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 mb-12 border-b border-luxury-border/50">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12 mb-12 border-b border-luxury-border/50">
           <div className="flex gap-4 items-start">
             <FiShield className="text-luxury-gold text-2xl flex-shrink-0 mt-0.5" aria-hidden="true" />
             <div>
@@ -39,19 +38,19 @@ export const Footer = () => {
               </p>
             </div>
           </div>
-        </Reveal>
+        </div>
 
         {/* Links Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
           {/* Brand Info with Master Logo */}
           <div className="space-y-4">
-            <Link to="/" className="inline-block group">
+            <Link to="/" className="inline-block">
               <img
                 src={masterLogo}
                 alt="Alma Signature — Crafted with 100% Pure Imported Perfume Oils"
                 loading="lazy"
                 decoding="async"
-                className="w-[140px] max-w-[150px] h-auto object-contain drop-shadow-[0_2px_10px_rgba(212,175,55,0.3)] group-hover:scale-[1.02] transition-transform duration-300"
+                className="w-[140px] max-w-[150px] h-auto object-contain"
               />
             </Link>
             <p className="text-zinc-400 leading-relaxed text-xs">
