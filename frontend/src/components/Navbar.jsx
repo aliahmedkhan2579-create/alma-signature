@@ -96,7 +96,7 @@ export const Navbar = () => {
     { label: 'Home', path: '/' },
     { label: 'Best-Selling Perfumes', path: '/best-selling' },
     { label: 'Premium Perfumes', path: '/collection/premium', highlight: true },
-    { label: 'Classic Impressions', path: '/collection/classic' },
+    { label: 'Classic Impressions', path: '/collection/impressions' },
     {
       label: 'Alma Perfumes Collection',
       path: '/shop',
@@ -157,7 +157,7 @@ export const Navbar = () => {
                 pathname === '/shop' ||
                 pathname === '/alma-perfumes-collection' ||
                 pathname === '/collections' ||
-                pathname.startsWith('/collection/');
+                pathname === '/collection/classic';
 
               return (
                 <div
