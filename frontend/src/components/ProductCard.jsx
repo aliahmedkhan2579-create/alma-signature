@@ -5,7 +5,7 @@ import { useCart } from '../context/CartContext';
 import { SmoothImage } from './MotionPrimitives';
 import { resolveProductMedia } from '../utils/productAssets';
 
-export const ProductCard = ({ product }) => {
+export const ProductCard = ({ product, showBestSellerBadge = false }) => {
   const { addToCart } = useCart();
   const [justAdded, setJustAdded] = useState(false);
   const timerRef = useRef(null);
@@ -36,13 +36,20 @@ export const ProductCard = ({ product }) => {
   return (
     <div className="luxury-card group relative bg-gradient-to-b from-[#131313] via-[#0e0e0e] to-[#090909] border border-luxury-border/80 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_12px_28px_rgba(0,0,0,0.55)]">
       {/* Top Badges */}
-      <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between pointer-events-none">
-        <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-luxury-black/90 border border-luxury-gold/40 text-luxury-gold">
-          {tierLabel}
-        </span>
+      <div className="absolute top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none">
+        <div className="flex flex-col items-start gap-1.5 min-w-0">
+          {showBestSellerBadge && (
+            <span className="px-2 py-0.5 bg-luxury-black/90 border border-luxury-gold/70 text-luxury-gold text-[10px] uppercase font-bold tracking-wider rounded whitespace-nowrap shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+              BEST SELLER
+            </span>
+          )}
+          <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-1 rounded-md bg-luxury-black/90 border border-luxury-gold/40 text-luxury-gold">
+            {tierLabel}
+          </span>
+        </div>
 
         {isSale && (
-          <span className="px-2 py-0.5 bg-red-950/90 border border-red-700/80 text-red-200 text-[10px] uppercase font-bold tracking-wider rounded">
+          <span className="px-2 py-0.5 bg-red-950/90 border border-red-700/80 text-red-200 text-[10px] uppercase font-bold tracking-wider rounded shrink-0">
             Special Offer
           </span>
         )}

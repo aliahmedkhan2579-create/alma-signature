@@ -132,7 +132,7 @@ export const BestSelling = () => {
           }}
         >
           {bestSellingProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} showBestSellerBadge={true} />
           ))}
         </div>
       )}
