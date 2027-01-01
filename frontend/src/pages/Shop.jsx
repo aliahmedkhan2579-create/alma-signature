@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { ProductCard } from '../components/ProductCard';
 import { ProductCardSkeleton } from '../components/MotionPrimitives';
 import { api } from '../services/api';
-import { FiFilter, FiSearch } from 'react-icons/fi';
+import { FiFilter, FiSearch, FiArrowRight } from 'react-icons/fi';
 import masterLogo from '../assets/alma-master-logo-tight.webp';
 
 const CATEGORIES = [
@@ -101,6 +101,26 @@ export const Shop = () => {
         <p style={{ color: 'var(--color-text-muted)', maxWidth: '650px', margin: '0 auto', fontSize: '0.95rem' }}>
           Crafted with 100% Pure Imported Perfume Oils. Discover your personal signature scent in high-potency Extrait de Parfum.
         </p>
+      </div>
+
+      {/* Subtle Bundle Offer Callout */}
+      <div className="mb-6 p-4 rounded-xl bg-[#111111] border border-luxury-gold/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-luxury-gold font-semibold block">
+            Pick Your Perfume Bundle
+          </span>
+          <p className="text-xs sm:text-sm text-zinc-200">
+            Select any <strong className="text-luxury-gold">2 perfumes for Rs. 400 off</strong> or any{' '}
+            <strong className="text-luxury-gold">3 perfumes for Rs. 700 off</strong> — applied automatically in bag &amp; checkout.
+          </p>
+        </div>
+        <Link
+          to="/bundle"
+          className="inline-flex items-center gap-1.5 px-4 py-2 border border-luxury-gold/60 text-luxury-gold hover:bg-luxury-gold hover:text-luxury-black rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors self-start sm:self-center flex-shrink-0"
+        >
+          <span>Build a Bundle</span>
+          <FiArrowRight className="w-3.5 h-3.5" />
+        </Link>
       </div>
 
       {/* Filter and Search Bar */}

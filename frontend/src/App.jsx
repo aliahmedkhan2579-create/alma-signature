@@ -13,6 +13,7 @@ const PremiumCollection = lazy(() => import('./pages/PremiumCollection'));
 const ClassicCollection = lazy(() => import('./pages/ClassicCollection'));
 const ImpressionCollection = lazy(() => import('./pages/ImpressionCollection'));
 const Collections = lazy(() => import('./pages/Collections'));
+const BundlePage = lazy(() => import('./pages/BundlePage'));
 const ProductDetails = lazy(() => import('./pages/ProductDetails'));
 const Cart = lazy(() => import('./pages/Cart'));
 const Checkout = lazy(() => import('./pages/Checkout'));
@@ -67,6 +68,7 @@ export default function App() {
                 <Route path="/classic-collection" element={<ClassicCollection />} />
                 <Route path="/collection/impressions" element={<ImpressionCollection />} />
                 <Route path="/collections" element={<Collections />} />
+                <Route path="/bundle" element={<BundlePage />} />
 
                 {/* Product Details */}
                 <Route path="/product/:slug" element={<ProductDetails />} />

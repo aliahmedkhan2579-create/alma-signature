@@ -1,23 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend, FiArrowRight, FiX } from 'react-icons/fi';
 import { api } from '../services/api';
-
-const FRAGRANCE_OPTIONS = [
-  { slug: 'casaroma', name: 'Alma Signature – Casaroma' },
-  { slug: 'executive', name: 'Alma Signature – Executive' },
-  { slug: 'dream-night', name: 'Alma Signature – Dream Night' },
-  { slug: 'mauve', name: 'Alma Signature – Mauve' },
-  { slug: 'royal-vale', name: 'Alma Signature – Royal Vale' },
-  { slug: 'senorita', name: 'Alma Signature – Senorita' },
-  { slug: 'blue-secret', name: 'Alma Signature – Blue Secret' },
-  { slug: 'millionaire', name: 'Alma Signature – Millionaire' },
-  { slug: 'extreme-black', name: 'Alma Signature – Extreme Black' },
-  { slug: 'general', name: 'General Maison & Service Review' }
-];
+import {
+  REVIEW_CATEGORY_FILTERS,
+  matchProductForReview,
+  reviewMatchesCategory
+} from '../utils/reviewCatalog';
 
 export const HomeReviews = () => {
   const [reviews, setReviews] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -25,7 +19,7 @@ export const HomeReviews = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   // Form state
-  const [selectedProduct, setSelectedProduct] = useState('casaroma');
+  const [selectedProduct, setSelectedProduct] = useState('casaroma-extrait-de-parfum');
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [customerName, setCustomerName] = useState('');
@@ -34,15 +28,21 @@ export const HomeReviews = () => {
   const [comment, setComment] = useState('');
 
   useEffect(() => {
-    loadAllReviews();
+    loadData();
   }, []);
 
-  const loadAllReviews = async () => {
+  const loadData = async () => {
     setLoading(true);
     try {
-      const res = await api.getReviews(null);
-      if (res.success && Array.isArray(res.data)) {
-        setReviews(res.data);
+      const [revRes, prodRes] = await Promise.all([
+        api.getReviews(null),
+        api.getProducts()
+      ]);
+      if (revRes.success && Array.isArray(revRes.data)) {
+        setReviews(revRes.data);
+      }
+      if (prodRes.success && Array.isArray(prodRes.data)) {
+        setProducts(prodRes.data);
       }
     } catch (e) {
       console.warn('Error fetching homepage reviews:', e);
@@ -50,6 +50,17 @@ export const HomeReviews = () => {
       setLoading(false);
     }
   };
+
+  const fragranceOptions = useMemo(() => {
+    const productOpts = products.map((p) => ({
+      slug: p.slug,
+      name: p.title || p.name
+    }));
+    return [
+      ...productOpts,
+      { slug: 'general', name: 'General Maison & Service Review' }
+    ];
+  }, [products]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -99,17 +110,17 @@ export const HomeReviews = () => {
     }
   };
 
+  const filteredReviews = useMemo(
+    () => reviews.filter((rev) => reviewMatchesCategory(rev, selectedCategory, products)),
+    [reviews, selectedCategory, products]
+  );
+
   const totalReviews = reviews.length;
   const avgRating = totalReviews > 0
     ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / totalReviews).toFixed(1)
-    : '5.0';
+    : '—';
 
-  const displayedReviews = reviews.slice(0, 6);
-
-  const getFragranceLabel = (slug) => {
-    const found = FRAGRANCE_OPTIONS.find(o => o.slug === slug);
-    return found ? found.name.replace('Alma Signature – ', '') : slug?.toUpperCase() || 'EXTRAIT';
-  };
+  const displayedReviews = filteredReviews.slice(0, 6);
 
   return (
     <section className="py-20 px-4 bg-gradient-to-b from-[#0a0a0a] via-[#0e0e0e] to-[#0a0a0a] border-t border-luxury-border/80 relative overflow-hidden" id="customer-reviews">
@@ -154,6 +165,31 @@ export const HomeReviews = () => {
           </div>
         </div>
 
+        {/* Category Filter Tabs */}
+        {!loading && reviews.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {REVIEW_CATEGORY_FILTERS.filter(
+              (cat) => cat.slug === 'all' || reviews.some((rev) => reviewMatchesCategory(rev, cat.slug, products))
+            ).map((cat) => {
+              const active = selectedCategory === cat.slug;
+              return (
+                <button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => setSelectedCategory(cat.slug)}
+                  className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors duration-200 ${
+                    active
+                      ? 'bg-luxury-gold text-luxury-black border-luxury-gold'
+                      : 'bg-[#141414] text-zinc-300 border-luxury-border hover:border-luxury-gold/55 hover:text-white'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         {/* Reviews Grid */}
         {loading ? (
           <div className="py-16 text-center text-luxury-gold animate-pulse text-xs uppercase tracking-widest">
@@ -162,30 +198,55 @@ export const HomeReviews = () => {
         ) : displayedReviews.length === 0 ? (
           <div className="py-16 text-center bg-[#121212] border border-luxury-border rounded-2xl p-8 space-y-4">
             <FiMessageSquare className="w-10 h-10 text-luxury-gold/50 mx-auto" />
-            <h3 className="text-white font-serif text-lg">Be the First to Share an Impression</h3>
+            <h3 className="text-white font-serif text-lg">
+              {reviews.length === 0 ? 'Be the First to Share an Impression' : 'No Reviews in This Category Yet'}
+            </h3>
             <p className="text-zinc-400 text-xs max-w-md mx-auto">
-              Our artisanal Extraits are formulated for elite presence. Share your feedback with other collectors.
+              Our artisanal Extraits and Impressions are crafted for lasting presence. Share your experience with fellow patrons.
             </p>
             <button
               onClick={() => setShowModal(true)}
               className="px-6 py-2.5 border border-luxury-gold text-luxury-gold text-xs uppercase tracking-widest rounded-lg hover:bg-luxury-gold hover:text-luxury-black transition-all"
             >
-              Write First Review
+              Write a Review
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {displayedReviews.map((rev) => (
+            {displayedReviews.map((rev) => {
+              const matched = matchProductForReview(rev, products);
+              const fragranceTitle = matched
+                ? (matched.title || matched.name)
+                : String(rev.product_slug || 'Maison Concierge').replace(/-extrait-de-parfum$/i, '').replace(/-/g, ' ');
+              const categoriesLabel = matched?.categories?.slice(0, 2).join(' · ');
+
+              return (
               <div
                 key={rev.id}
                 className="h-full bg-gradient-to-b from-[#161616] via-[#121212] to-[#0d0d0d] border border-luxury-border/90 hover:border-luxury-gold/45 rounded-2xl p-6 flex flex-col justify-between transition-colors duration-250"
               >
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-1 bg-luxury-gold/10 border border-luxury-gold/30 text-luxury-gold text-[10px] uppercase font-semibold tracking-wider rounded">
-                      {getFragranceLabel(rev.product_slug)}
-                    </span>
-                    <div className="flex items-center gap-0.5 text-luxury-gold">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      {matched ? (
+                        <Link
+                          to={`/product/${matched.slug}`}
+                          className="inline-block px-2.5 py-1 bg-luxury-gold/10 border border-luxury-gold/30 text-luxury-gold hover:border-luxury-gold text-[10px] uppercase font-semibold tracking-wider rounded transition-colors"
+                        >
+                          {fragranceTitle}
+                        </Link>
+                      ) : (
+                        <span className="inline-block px-2.5 py-1 bg-luxury-gold/10 border border-luxury-gold/30 text-luxury-gold text-[10px] uppercase font-semibold tracking-wider rounded">
+                          {fragranceTitle}
+                        </span>
+                      )}
+                      {categoriesLabel && (
+                        <span className="block text-[10px] text-zinc-500 mt-1">
+                          {categoriesLabel}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-0.5 text-luxury-gold flex-shrink-0 pt-1">
                       {[1, 2, 3, 4, 5].map((s) => (
                         <FiStar
                           key={s}
@@ -215,19 +276,17 @@ export const HomeReviews = () => {
                     <span className="font-semibold text-zinc-200">
                       {rev.customer_name || 'Boutique Patron'}
                     </span>
-                    {rev.verified_purchase && (
+                    {Boolean(rev.verified_purchase) && (
                       <span className="inline-flex items-center gap-1 text-[10px] text-green-400 bg-green-950/40 border border-green-800/40 px-1.5 py-0.5 rounded">
                         <FiCheckCircle className="w-2.5 h-2.5" />
                         Verified
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-zinc-500">
-                    {rev.created_at ? new Date(rev.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Verified Patron'}
-                  </span>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -298,7 +357,7 @@ export const HomeReviews = () => {
                       onChange={(e) => setSelectedProduct(e.target.value)}
                       className="w-full bg-[#1c1c1c] border border-luxury-border rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-luxury-gold"
                     >
-                      {FRAGRANCE_OPTIONS.map((f) => (
+                      {fragranceOptions.map((f) => (
                         <option key={f.slug} value={f.slug} className="bg-zinc-900 text-white">
                           {f.name}
                         </option>

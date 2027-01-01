@@ -104,7 +104,8 @@ export const Navbar = () => {
         { label: 'All Portfolios', desc: 'Complete Maison Overview', path: '/collections' },
         { label: 'Premium Perfumes', desc: 'Haute Parfumerie Reserve', path: '/collection/premium' },
         { label: 'Classic Impressions', desc: 'Refined Daily Signatures', path: '/collection/classic' },
-        { label: 'Signature Impressions', desc: 'Men · Unisex · Female', path: '/collection/impressions' }
+        { label: 'Signature Impressions', desc: 'Men · Unisex · Female', path: '/collection/impressions' },
+        { label: 'Pick Your Bundle', desc: '2 Off Rs. 400 · 3 Off Rs. 700', path: '/bundle' }
       ]
     },
     { label: 'Reviews', path: '/reviews' },

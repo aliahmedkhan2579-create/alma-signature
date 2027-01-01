@@ -6,6 +6,7 @@ import { ProductCardSkeleton, SmoothImage } from '../components/MotionPrimitives
 import { api } from '../services/api';
 import { FiArrowRight, FiCheck } from 'react-icons/fi';
 import { HomeReviews } from '../components/HomeReviews';
+import { PickYourBundle } from '../components/PickYourBundle';
 import craftShowcaseWebp from '../assets/royal-vale-600w.webp';
 
 export const Home = () => {
@@ -121,6 +122,9 @@ export const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* 3.5 Pick Your Perfume Bundle Offers */}
+      <PickYourBundle initialProducts={loading ? null : products} embedded={true} />
 
       {/* 4. Heritage & Craftsmanship Story Showcase */}
       <section className="py-20 px-4 max-w-7xl mx-auto">

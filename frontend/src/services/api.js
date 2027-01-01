@@ -10,6 +10,8 @@ import {
   INITIAL_REVIEWS
 } from './mockData';
 import { supabase, isSupabaseConfigured } from './supabaseClient';
+import { calculateBundlePricing, resolveUnitPrice } from '../utils/bundlePricing';
+import { reviewMatchesProductSlug } from '../utils/reviewCatalog';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -77,6 +79,10 @@ const normalizeOrder = (order) => {
   const resolvedStatus = order.status || order.order_status || 'pending';
   const resolvedCity = order.shipping_city || order.city || 'Karachi';
   const resolvedShipping = Number(order.shipping_amount ?? order.delivery_fee ?? 0);
+  const resolvedSubtotal = Number(order.subtotal || 0);
+  const resolvedTotal = Number(order.total_amount || 0);
+  const derivedDiscount = Math.max(0, (resolvedSubtotal + resolvedShipping) - resolvedTotal);
+  const resolvedDiscount = Number(order.discount_amount ?? derivedDiscount);
   const rawItems = Array.isArray(order.items) ? order.items : [];
   return {
     ...order,
@@ -86,8 +92,10 @@ const normalizeOrder = (order) => {
     city: resolvedCity,
     shipping_amount: resolvedShipping,
     delivery_fee: resolvedShipping,
-    subtotal: Number(order.subtotal || 0),
-    total_amount: Number(order.total_amount || 0),
+    subtotal: resolvedSubtotal,
+    discount_amount: resolvedDiscount,
+    discounted_subtotal: Math.max(0, resolvedSubtotal - resolvedDiscount),
+    total_amount: resolvedTotal,
     items: rawItems.map(normalizeOrderItem)
   };
 };
@@ -330,16 +338,90 @@ export const api = {
   },
 
   async placeOrder(orderData, items) {
-    const orderNumber = `ALMA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const normalizedItems = (items || []).map(normalizeOrderItem);
-    const subtotal = normalizedItems.reduce((sum, item) => sum + Number(item.total || 0), 0);
     const city = orderData.city || orderData.shipping_city || 'Karachi';
-    const isKarachi = city.trim().toLowerCase() === 'karachi';
-    const deliveryFee = isKarachi ? 0 : 250;
-    const totalAmount = subtotal + deliveryFee;
     const customerName = orderData.customer_name || `${orderData.first_name || ''} ${orderData.last_name || ''}`.trim() || 'Valued Patron';
     const paymentMethod = orderData.payment_method || 'cod';
     const paymentStatus = paymentMethod === 'cod' ? 'pending' : 'awaiting_transfer';
+
+    // Only transmit minimal product identifiers & integer quantities so pricing/discounts cannot be tampered with
+    const minimalItems = (items || []).map((item) => ({
+      id: item.id ?? item.product_id,
+      slug: item.slug,
+      quantity: Math.max(1, Math.floor(Number(item.quantity || 1)))
+    }));
+
+    // 1. Primary path: Authoritative Vercel Serverless / Backend /api/orders endpoint
+    try {
+      const token = localStorage.getItem('alma_token');
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+
+      const apiRes = await fetch(`${API_BASE}/orders`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ customer: orderData, items: minimalItems })
+      });
+      const contentType = apiRes.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const parsed = await apiRes.json();
+        if (parsed && typeof parsed.success === 'boolean') {
+          if (parsed.success && parsed.data) {
+            return { ...parsed, data: normalizeOrder(parsed.data) };
+          }
+          // Server explicitly rejected invalid input (4xx) — never silently override server rejection
+          if (apiRes.status >= 400 && apiRes.status < 500) {
+            return parsed;
+          }
+        }
+      }
+    } catch (e) {
+      // Static preview or local network fallback continues below
+    }
+
+    // 2. Supabase Direct Catalog-Verified Path (re-fetches authentic prices from Supabase products)
+    let verifiedCatalog = INITIAL_PRODUCTS;
+    if (isSupabaseConfigured && supabase) {
+      try {
+        const { data: dbProds, error: prodErr } = await supabase
+          .from('products')
+          .select('*');
+        if (!prodErr && Array.isArray(dbProds) && dbProds.length > 0) {
+          verifiedCatalog = dbProds;
+        }
+      } catch (e) {}
+    }
+
+    const byId = new Map(verifiedCatalog.map((p) => [String(p.id), p]));
+    const bySlug = new Map(verifiedCatalog.map((p) => [String(p.slug || '').toLowerCase(), p]));
+
+    const mergedMap = new Map();
+    for (const reqItem of minimalItems) {
+      const prod =
+        (reqItem.id !== undefined && reqItem.id !== null ? byId.get(String(reqItem.id)) : null) ||
+        (reqItem.slug ? bySlug.get(String(reqItem.slug).toLowerCase()) : null);
+      if (!prod) continue;
+      const key = String(prod.id);
+      if (mergedMap.has(key)) {
+        mergedMap.get(key).quantity += reqItem.quantity;
+      } else {
+        mergedMap.set(key, {
+          ...prod,
+          price: resolveUnitPrice(prod),
+          quantity: reqItem.quantity
+        });
+      }
+    }
+
+    const verifiedItems = Array.from(mergedMap.values());
+    const normalizedItems = verifiedItems.map(normalizeOrderItem);
+    const pricing = calculateBundlePricing(verifiedItems, city);
+
+    const orderNumber = `ALMA-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const userNotes = orderData.notes ? String(orderData.notes).trim() : '';
+    const bundleNote = pricing.discountAmount > 0
+      ? `Bundle Applied: ${pricing.bundleTier} (-Rs. ${pricing.discountAmount.toLocaleString()})`
+      : '';
+    const combinedNotes = [userNotes, bundleNote].filter(Boolean).join(' | ') || null;
 
     if (isSupabaseConfigured && supabase) {
       try {
@@ -352,16 +434,16 @@ export const api = {
           shipping_city: city,
           city: city,
           shipping_postcode: orderData.shipping_postcode || null,
-          subtotal: subtotal,
-          shipping_amount: deliveryFee,
-          delivery_fee: deliveryFee,
-          total_amount: totalAmount,
+          subtotal: pricing.subtotal,
+          shipping_amount: pricing.deliveryFee,
+          delivery_fee: pricing.deliveryFee,
+          total_amount: pricing.grandTotal,
           payment_method: paymentMethod,
           bank_payment_reference: orderData.bank_payment_reference || null,
           payment_status: paymentStatus,
           status: 'pending',
           order_status: 'pending',
-          notes: orderData.notes || null,
+          notes: combinedNotes,
           items: normalizedItems
         };
 
@@ -375,7 +457,11 @@ export const api = {
           return {
             success: true,
             message: 'Order placed successfully in live database.',
-            data: normalizeOrder(data)
+            data: normalizeOrder({
+              ...data,
+              discount_amount: pricing.discountAmount,
+              bundle_tier: pricing.bundleTier
+            })
           };
         }
         console.warn('Supabase placeOrder insert failed, falling back:', error);
@@ -384,51 +470,39 @@ export const api = {
       }
     }
 
-    const token = localStorage.getItem('alma_token');
-    const headers = { 'Content-Type': 'application/json' };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+    const newOrder = normalizeOrder({
+      id: Date.now(),
+      order_number: orderNumber,
+      customer_name: customerName,
+      customer_email: orderData.customer_email || orderData.email || 'customer@example.com',
+      customer_phone: orderData.customer_phone || orderData.phone || '',
+      shipping_address: orderData.shipping_address || '',
+      shipping_city: city,
+      city: city,
+      subtotal: pricing.subtotal,
+      discount_amount: pricing.discountAmount,
+      bundle_tier: pricing.bundleTier,
+      shipping_amount: pricing.deliveryFee,
+      delivery_fee: pricing.deliveryFee,
+      total_amount: pricing.grandTotal,
+      payment_method: paymentMethod,
+      bank_payment_reference: orderData.bank_payment_reference || null,
+      notes: combinedNotes,
+      status: 'pending',
+      order_status: 'pending',
+      payment_status: paymentStatus,
+      created_at: new Date().toISOString(),
+      items: normalizedItems
+    });
 
-    return safeRequest(
-      '/orders',
-      {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({ customer: orderData, items })
-      },
-      () => {
-        const newOrder = normalizeOrder({
-          id: Date.now(),
-          order_number: orderNumber,
-          customer_name: customerName,
-          customer_email: orderData.customer_email || orderData.email || 'customer@example.com',
-          customer_phone: orderData.customer_phone || orderData.phone || '',
-          shipping_address: orderData.shipping_address || '',
-          shipping_city: city,
-          city: city,
-          subtotal: subtotal,
-          shipping_amount: deliveryFee,
-          delivery_fee: deliveryFee,
-          total_amount: totalAmount,
-          payment_method: paymentMethod,
-          bank_payment_reference: orderData.bank_payment_reference || null,
-          notes: orderData.notes || null,
-          status: 'pending',
-          order_status: 'pending',
-          payment_status: paymentStatus,
-          created_at: new Date().toISOString(),
-          items: normalizedItems
-        });
+    const existing = getStoredOrders();
+    saveStoredOrders([newOrder, ...existing]);
 
-        const existing = getStoredOrders();
-        saveStoredOrders([newOrder, ...existing]);
-
-        return {
-          success: true,
-          message: 'Order placed successfully (Client Demo Mode).',
-          data: newOrder
-        };
-      }
-    );
+    return {
+      success: true,
+      message: 'Order placed successfully (Client Demo Mode).',
+      data: newOrder
+    };
   },
 
   async getOrder(orderNumber) {
@@ -1165,24 +1239,23 @@ export const api = {
   async getReviews(productSlug = null) {
     if (isSupabaseConfigured && supabase) {
       try {
-        let query = supabase
+        const { data, error } = await supabase
           .from('reviews')
           .select('*')
           .eq('status', 'approved')
           .order('created_at', { ascending: false });
-        if (productSlug) {
-          query = query.eq('product_slug', productSlug);
-        }
-        const { data, error } = await query;
         if (!error && Array.isArray(data)) {
-          return { success: true, data };
+          const list = productSlug
+            ? data.filter((r) => reviewMatchesProductSlug(r.product_slug, productSlug))
+            : data;
+          return { success: true, data: list };
         }
       } catch (e) {
         console.warn('Supabase getReviews failed, using fallback:', e);
       }
     }
     const filtered = productSlug
-      ? INITIAL_REVIEWS.filter(r => r.product_slug === productSlug && r.status === 'approved')
+      ? INITIAL_REVIEWS.filter(r => reviewMatchesProductSlug(r.product_slug, productSlug) && r.status === 'approved')
       : INITIAL_REVIEWS.filter(r => r.status === 'approved');
     return { success: true, data: filtered };
   },

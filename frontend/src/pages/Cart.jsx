@@ -17,6 +17,9 @@ export const Cart = () => {
     removeFromCart,
     clearCart,
     subtotal,
+    discountAmount,
+    bundleTier,
+    bundleHint,
     deliveryFee,
     grandTotal,
     selectedCity,
@@ -183,6 +186,19 @@ export const Cart = () => {
             <span style={{ color: 'var(--color-text-secondary)' }}>Fragrances Subtotal:</span>
             <span>Rs. {subtotal.toLocaleString()}</span>
           </div>
+
+          {discountAmount > 0 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.75rem', fontSize: '0.95rem', color: '#48bb78' }}>
+              <span>{bundleTier || 'Bundle Discount'}:</span>
+              <span style={{ fontWeight: 600 }}>- Rs. {discountAmount.toLocaleString()}</span>
+            </div>
+          )}
+
+          {bundleHint && (
+            <p style={{ fontSize: '0.78rem', color: 'var(--color-gold)', marginBottom: '0.75rem' }}>
+              {bundleHint}
+            </p>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem', fontSize: '0.95rem' }}>
             <span style={{ color: 'var(--color-text-secondary)' }}>Delivery Fee:</span>

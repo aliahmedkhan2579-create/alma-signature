@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend, FiClock } from 'react-icons/fi';
+import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend } from 'react-icons/fi';
 import { api } from '../services/api';
 
 export default function ProductReviews({ product }) {
@@ -90,11 +90,11 @@ export default function ProductReviews({ product }) {
     }
   };
 
-  // Aggregate Metrics
+  // Aggregate Metrics (strictly from real submitted reviews)
   const totalReviews = reviews.length;
   const avgRating = totalReviews > 0
     ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / totalReviews).toFixed(1)
-    : '5.0';
+    : null;
 
   const ratingDescriptions = {
     1: '1 Star — Not satisfied',
@@ -127,16 +127,20 @@ export default function ProductReviews({ product }) {
                 <FiStar
                   key={star}
                   className={`w-4 h-4 ${
-                    star <= Math.round(Number(avgRating))
+                    avgRating && star <= Math.round(Number(avgRating))
                       ? 'fill-luxury-gold text-luxury-gold'
-                      : 'text-zinc-600'
+                      : 'text-zinc-700'
                   }`}
                 />
               ))}
-              <span className="font-mono text-base font-bold text-white ml-1">{avgRating}</span>
+              {avgRating && (
+                <span className="font-mono text-base font-bold text-white ml-1">{avgRating}</span>
+              )}
             </div>
             <span className="text-[11px] text-zinc-400">
-              Based on {totalReviews} {totalReviews === 1 ? 'verified review' : 'verified reviews'}
+              {totalReviews > 0
+                ? `Based on ${totalReviews} genuine ${totalReviews === 1 ? 'review' : 'reviews'}`
+                : 'No published reviews yet'}
             </span>
           </div>
 
@@ -317,68 +321,56 @@ export default function ProductReviews({ product }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {reviews.map((r) => {
-              const formattedDate = r.created_at
-                ? new Date(r.created_at).toLocaleDateString('en-US', {
-                    year: 'numeric',
-                    month: 'short',
-                    day: 'numeric'
-                  })
-                : 'Verified Recent';
-
-              return (
-                <div
-                  key={r.id}
-                  className="p-5 bg-[#121212] border border-luxury-border/70 rounded-xl space-y-3 hover:border-luxury-gold/40 transition-colors flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    {/* Stars & Badge */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1 text-luxury-gold">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <FiStar
-                            key={star}
-                            className={`w-3.5 h-3.5 ${
-                              star <= (r.rating || 5)
-                                ? 'fill-luxury-gold text-luxury-gold'
-                                : 'text-zinc-700'
-                            }`}
-                          />
-                        ))}
-                      </div>
-
-                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/60">
-                        <FiCheckCircle className="w-2.5 h-2.5" /> Verified Patron
-                      </span>
+            {reviews.map((r) => (
+              <div
+                key={r.id}
+                className="p-5 bg-[#121212] border border-luxury-border/70 rounded-xl space-y-3 hover:border-luxury-gold/40 transition-colors flex flex-col justify-between"
+              >
+                <div className="space-y-2">
+                  {/* Stars & Verified Purchase Indicator */}
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1 text-luxury-gold">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <FiStar
+                          key={star}
+                          className={`w-3.5 h-3.5 ${
+                            star <= (r.rating || 5)
+                              ? 'fill-luxury-gold text-luxury-gold'
+                              : 'text-zinc-700'
+                          }`}
+                        />
+                      ))}
                     </div>
 
-                    {/* Headline */}
-                    {r.review_title && (
-                      <h4 className="font-serif text-sm text-white font-medium">
-                        "{r.review_title}"
-                      </h4>
+                    {Boolean(r.verified_purchase) && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-400 border border-emerald-800/60">
+                        <FiCheckCircle className="w-2.5 h-2.5" /> Verified Purchase
+                      </span>
                     )}
-
-                    {/* Comment */}
-                    <p className="text-xs text-zinc-300 leading-relaxed italic">
-                      "{r.comment}"
-                    </p>
                   </div>
 
-                  {/* Customer & Timestamp */}
-                  <div className="pt-3 border-t border-luxury-border/40 flex items-center justify-between text-[11px] text-zinc-400">
-                    <span className="font-medium text-luxury-gold flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-luxury-gold/80" />
-                      {r.customer_name}
-                    </span>
-                    <span className="flex items-center gap-1 text-zinc-500 font-mono text-[10px]">
-                      <FiClock className="w-2.5 h-2.5" />
-                      {formattedDate}
-                    </span>
-                  </div>
+                  {/* Headline */}
+                  {r.review_title && (
+                    <h4 className="font-serif text-sm text-white font-medium">
+                      "{r.review_title}"
+                    </h4>
+                  )}
+
+                  {/* Comment */}
+                  <p className="text-xs text-zinc-300 leading-relaxed italic">
+                    "{r.comment}"
+                  </p>
                 </div>
-              );
-            })}
+
+                {/* Customer Attribution */}
+                <div className="pt-3 border-t border-luxury-border/40 flex items-center justify-between text-[11px] text-zinc-400">
+                  <span className="font-medium text-luxury-gold flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-luxury-gold/80" />
+                    {r.customer_name}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>

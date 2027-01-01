@@ -68,6 +68,7 @@ export const Footer = () => {
               <li><Link to="/collection/premium" className="hover:text-luxury-gold transition-colors text-yellow-300">Haute Parfumerie (Premium Perfumes)</Link></li>
               <li><Link to="/collection/classic" className="hover:text-luxury-gold transition-colors">Artisan Parfumerie (Classic Impressions)</Link></li>
               <li><Link to="/collection/impressions" className="hover:text-luxury-gold transition-colors">Signature Impressions</Link></li>
+              <li><Link to="/bundle" className="hover:text-luxury-gold transition-colors">Pick Your Perfume Bundle</Link></li>
               <li><Link to="/collections" className="hover:text-luxury-gold transition-colors">Curated Series</Link></li>
               <li><Link to="/shop?category=men" className="hover:text-luxury-gold transition-colors">Men's Extrait</Link></li>
               <li><Link to="/shop?category=female" className="hover:text-luxury-gold transition-colors">Female Extrait</Link></li>

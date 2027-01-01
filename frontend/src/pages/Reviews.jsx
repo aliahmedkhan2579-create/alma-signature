@@ -1,32 +1,29 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend, FiFilter, FiSearch, FiX } from 'react-icons/fi';
+import { FiStar, FiCheckCircle, FiEdit3, FiMessageSquare, FiSend, FiSearch, FiX, FiArrowRight } from 'react-icons/fi';
 import { api } from '../services/api';
-
-const FRAGRANCE_OPTIONS = [
-  { slug: 'all', name: 'All Fragrances' },
-  { slug: 'casaroma', name: 'Alma Signature – Casaroma' },
-  { slug: 'executive', name: 'Alma Signature – Executive' },
-  { slug: 'dream-night', name: 'Alma Signature – Dream Night' },
-  { slug: 'mauve', name: 'Alma Signature – Mauve' },
-  { slug: 'royal-vale', name: 'Alma Signature – Royal Vale' },
-  { slug: 'senorita', name: 'Alma Signature – Senorita' },
-  { slug: 'blue-secret', name: 'Alma Signature – Blue Secret' },
-  { slug: 'millionaire', name: 'Alma Signature – Millionaire' },
-  { slug: 'extreme-black', name: 'Alma Signature – Extreme Black' },
-  { slug: 'general', name: 'General Maison & Service Review' }
-];
+import { resolveProductMedia } from '../utils/productAssets';
+import {
+  REVIEW_CATEGORY_FILTERS,
+  matchProductForReview,
+  reviewMatchesProductSlug,
+  reviewMatchesCategory,
+  groupReviewsByProduct
+} from '../utils/reviewCatalog';
 
 export const Reviews = () => {
   const [reviews, setReviews] = useState([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedFragrance, setSelectedFragrance] = useState('all');
   const [selectedRating, setSelectedRating] = useState('all');
+  const [groupByProduct, setGroupByProduct] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
 
   // Form State
-  const [formProduct, setFormProduct] = useState('casaroma');
+  const [formProduct, setFormProduct] = useState('casaroma-extrait-de-parfum');
   const [formRating, setFormRating] = useState(5);
   const [formHoverRating, setFormHoverRating] = useState(0);
   const [formName, setFormName] = useState('');
@@ -38,15 +35,21 @@ export const Reviews = () => {
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
-    loadReviews();
+    loadReviewsAndProducts();
   }, []);
 
-  const loadReviews = async () => {
+  const loadReviewsAndProducts = async () => {
     setLoading(true);
     try {
-      const res = await api.getReviews(null);
-      if (res.success && Array.isArray(res.data)) {
-        setReviews(res.data);
+      const [revRes, prodRes] = await Promise.all([
+        api.getReviews(null),
+        api.getProducts()
+      ]);
+      if (revRes.success && Array.isArray(revRes.data)) {
+        setReviews(revRes.data);
+      }
+      if (prodRes.success && Array.isArray(prodRes.data)) {
+        setProducts(prodRes.data);
       }
     } catch (e) {
       console.warn('Error loading reviews:', e);
@@ -54,6 +57,13 @@ export const Reviews = () => {
       setLoading(false);
     }
   };
+
+  const fragranceOptions = useMemo(() => {
+    return [
+      ...products.map((p) => ({ slug: p.slug, name: p.title || p.name })),
+      { slug: 'general', name: 'General Maison & Service Review' }
+    ];
+  }, [products]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -103,29 +113,48 @@ export const Reviews = () => {
     }
   };
 
-  // Filter logic
-  const filteredReviews = reviews.filter((r) => {
-    if (selectedFragrance !== 'all' && r.product_slug !== selectedFragrance) return false;
-    if (selectedRating !== 'all' && Number(r.rating) !== Number(selectedRating)) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchName = (r.customer_name || '').toLowerCase().includes(q);
-      const matchTitle = (r.review_title || '').toLowerCase().includes(q);
-      const matchComment = (r.comment || '').toLowerCase().includes(q);
-      const matchSlug = (r.product_slug || '').toLowerCase().includes(q);
-      if (!matchName && !matchTitle && !matchComment && !matchSlug) return false;
-    }
-    return true;
-  });
+  // Filter logic across category, individual fragrance, rating, and text query
+  const filteredReviews = useMemo(() => {
+    return reviews.filter((r) => {
+      if (selectedCategory !== 'all' && !reviewMatchesCategory(r, selectedCategory, products)) {
+        return false;
+      }
+      if (selectedFragrance !== 'all' && !reviewMatchesProductSlug(r.product_slug, selectedFragrance)) {
+        return false;
+      }
+      if (selectedRating !== 'all' && Number(r.rating) !== Number(selectedRating)) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchedProd = matchProductForReview(r, products);
+        const matchName = (r.customer_name || '').toLowerCase().includes(q);
+        const matchTitle = (r.review_title || '').toLowerCase().includes(q);
+        const matchComment = (r.comment || '').toLowerCase().includes(q);
+        const matchProdTitle = ((matchedProd?.title || matchedProd?.name || r.product_slug) || '').toLowerCase().includes(q);
+        if (!matchName && !matchTitle && !matchComment && !matchProdTitle) return false;
+      }
+      return true;
+    });
+  }, [reviews, products, selectedCategory, selectedFragrance, selectedRating, searchQuery]);
+
+  const groupedByProduct = useMemo(
+    () => groupReviewsByProduct(filteredReviews, products),
+    [filteredReviews, products]
+  );
 
   const totalReviews = reviews.length;
   const avgRating = totalReviews > 0
     ? (reviews.reduce((sum, r) => sum + Number(r.rating || 5), 0) / totalReviews).toFixed(1)
-    : '5.0';
+    : '—';
 
-  const getFragranceLabel = (slug) => {
-    const found = FRAGRANCE_OPTIONS.find(o => o.slug === slug);
-    return found ? found.name.replace('Alma Signature – ', '') : slug?.toUpperCase() || 'EXTRAIT';
+  const getFragranceLabel = (review) => {
+    const matched = matchProductForReview(review, products);
+    if (matched) return matched.title || matched.name;
+    const rawSlug = String(review?.product_slug || 'general');
+    return rawSlug === 'general'
+      ? 'Maison Concierge'
+      : rawSlug.replace(/-extrait-de-parfum$/i, '').replace(/-/g, ' ');
   };
 
   return (
@@ -150,8 +179,8 @@ export const Reviews = () => {
                   <FiStar key={i} className="w-5 h-5 fill-luxury-gold" />
                 ))}
               </div>
-              <span className="text-base font-semibold text-white">{avgRating} / 5.0</span>
-              <span className="text-xs text-zinc-500">({totalReviews} verified impressions)</span>
+              <span className="text-base font-semibold text-white">{avgRating}{totalReviews > 0 ? ' / 5.0' : ''}</span>
+              <span className="text-xs text-zinc-500">({totalReviews} genuine impressions)</span>
             </div>
 
             <button
@@ -164,15 +193,58 @@ export const Reviews = () => {
           </div>
         </div>
 
-        {/* Filter & Search Bar */}
+        {/* Product Category Filters, Search & View Organization */}
         <div className="bg-[#121212] border border-luxury-border/80 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {REVIEW_CATEGORY_FILTERS.map((cat) => {
+                const active = selectedCategory === cat.slug;
+                return (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat.slug)}
+                    className={`px-3.5 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-colors duration-200 ${
+                      active
+                        ? 'bg-luxury-gold text-luxury-black border-luxury-gold'
+                        : 'bg-[#181818] text-zinc-300 border-luxury-border hover:border-luxury-gold/55 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex rounded-lg border border-luxury-border bg-[#181818] p-0.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setGroupByProduct(true)}
+                className={`px-3 py-1 rounded-md font-semibold uppercase tracking-wider transition-colors ${
+                  groupByProduct ? 'bg-luxury-gold text-luxury-black' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                By Perfume
+              </button>
+              <button
+                type="button"
+                onClick={() => setGroupByProduct(false)}
+                className={`px-3 py-1 rounded-md font-semibold uppercase tracking-wider transition-colors ${
+                  !groupByProduct ? 'bg-luxury-gold text-luxury-black' : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                All Cards
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-luxury-border/40">
             {/* Search */}
             <div className="relative">
               <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 w-4 h-4" />
               <input
                 type="text"
-                placeholder="Search reviews by name, notes or keyword..."
+                placeholder="Search reviews by name, perfume or keyword..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-[#181818] border border-luxury-border rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:border-luxury-gold"
@@ -186,7 +258,8 @@ export const Reviews = () => {
                 onChange={(e) => setSelectedFragrance(e.target.value)}
                 className="w-full bg-[#181818] border border-luxury-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-luxury-gold"
               >
-                {FRAGRANCE_OPTIONS.map((f) => (
+                <option value="all" className="bg-zinc-900 text-white">All Fragrances</option>
+                {fragranceOptions.map((f) => (
                   <option key={f.slug} value={f.slug} className="bg-zinc-900 text-white">
                     {f.name}
                   </option>
@@ -202,7 +275,7 @@ export const Reviews = () => {
                 className="w-full bg-[#181818] border border-luxury-border rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-luxury-gold"
               >
                 <option value="all">All Star Ratings</option>
-                <option value="5">5 Stars Only (Masterpiece)</option>
+                <option value="5">5 Stars Only</option>
                 <option value="4">4 Stars</option>
                 <option value="3">3 Stars</option>
                 <option value="2">2 Stars</option>
@@ -212,7 +285,7 @@ export const Reviews = () => {
           </div>
         </div>
 
-        {/* Reviews List / Grid */}
+        {/* Reviews List: Grouped by Perfume or Flat Grid */}
         {loading ? (
           <div className="py-20 text-center text-luxury-gold animate-pulse text-xs uppercase tracking-widest">
             Loading Reviews from Supabase...
@@ -222,14 +295,121 @@ export const Reviews = () => {
             <FiMessageSquare className="w-12 h-12 text-luxury-gold/40 mx-auto" />
             <h3 className="text-white font-serif text-lg">No reviews found</h3>
             <p className="text-zinc-400 text-xs">
-              No customer reviews matched your search criteria. Be the first to share an impression!
+              No genuine customer reviews matched your filter criteria yet. Be the first to share an impression.
             </p>
             <button
               onClick={() => setShowModal(true)}
-              className="px-6 py-2.5 bg-luxury-gold text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-lg hover:bg-luxury-gold-light transition-all"
+              className="px-6 py-2.5 bg-luxury-gold text-luxury-black font-semibold text-xs uppercase tracking-widest rounded-lg hover:bg-luxury-gold-light transition-colors"
             >
               Write a Review
             </button>
+          </div>
+        ) : groupByProduct ? (
+          <div className="space-y-8">
+            {groupedByProduct.map((group) => {
+              const media = group.product ? resolveProductMedia(group.product) : null;
+              return (
+                <section
+                  key={group.key}
+                  className="bg-[#111111] border border-luxury-border/80 rounded-2xl p-5 sm:p-7 space-y-6"
+                >
+                  {/* Fragrance Section Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-luxury-border/60">
+                    <div className="flex items-center gap-4">
+                      {media && (
+                        <img
+                          src={media.webp300}
+                          alt={group.title}
+                          onError={(e) => { e.target.onerror = null; e.target.src = media.fallbackUrl; }}
+                          className="w-14 h-16 object-contain rounded-lg bg-[#080808] border border-luxury-border/70 p-1 flex-shrink-0"
+                        />
+                      )}
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="font-serif text-xl sm:text-2xl text-white font-normal">
+                            {group.title}
+                          </h2>
+                          {group.categories.map((cat) => (
+                            <span
+                              key={cat}
+                              className="px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold rounded bg-luxury-gold/10 border border-luxury-gold/30 text-luxury-gold"
+                            >
+                              {cat}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="flex items-center gap-3 text-xs text-zinc-400">
+                          <span className="inline-flex items-center gap-1 text-luxury-gold font-mono font-semibold">
+                            <FiStar className="w-3.5 h-3.5 fill-luxury-gold" /> {group.avgRating} / 5.0
+                          </span>
+                          <span>•</span>
+                          <span>{group.count} {group.count === 1 ? 'review' : 'reviews'}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {group.slug && (
+                      <Link
+                        to={`/product/${group.slug}`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 border border-luxury-gold/45 text-luxury-gold hover:bg-luxury-gold hover:text-luxury-black rounded-lg text-[11px] font-semibold uppercase tracking-wider transition-colors self-start sm:self-center"
+                      >
+                        <span>View Perfume</span>
+                        <FiArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    )}
+                  </div>
+
+                  {/* Genuine Reviews for This Perfume */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {group.reviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="h-full bg-[#161616] border border-luxury-border/75 rounded-xl p-5 flex flex-col justify-between space-y-4"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-0.5 text-luxury-gold">
+                              {[1, 2, 3, 4, 5].map((s) => (
+                                <FiStar
+                                  key={s}
+                                  className={`w-3.5 h-3.5 ${
+                                    s <= Number(rev.rating || 5)
+                                      ? 'fill-luxury-gold text-luxury-gold'
+                                      : 'text-zinc-600'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                            {Boolean(rev.verified_purchase) && (
+                              <span className="inline-flex items-center gap-1 text-[10px] text-green-400 bg-green-950/40 border border-green-800/40 px-1.5 py-0.5 rounded">
+                                <FiCheckCircle className="w-2.5 h-2.5" />
+                                Verified
+                              </span>
+                            )}
+                          </div>
+
+                          {rev.review_title && (
+                            <h3 className="text-white font-serif text-base font-normal leading-snug">
+                              "{rev.review_title}"
+                            </h3>
+                          )}
+
+                          <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed italic">
+                            "{rev.comment}"
+                          </p>
+                        </div>
+
+                        <div className="pt-4 border-t border-luxury-border/50 text-xs">
+                          <span className="font-semibold text-zinc-200">
+                            {rev.customer_name || 'Boutique Patron'}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -241,7 +421,7 @@ export const Reviews = () => {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <span className="px-2.5 py-1 bg-luxury-gold/10 border border-luxury-gold/30 text-luxury-gold text-[10px] uppercase font-semibold tracking-wider rounded">
-                      {getFragranceLabel(rev.product_slug)}
+                      {getFragranceLabel(rev)}
                     </span>
                     <div className="flex items-center gap-0.5 text-luxury-gold">
                       {[1, 2, 3, 4, 5].map((s) => (
@@ -273,16 +453,13 @@ export const Reviews = () => {
                     <span className="font-semibold text-zinc-200">
                       {rev.customer_name || 'Boutique Patron'}
                     </span>
-                    {rev.verified_purchase && (
+                    {Boolean(rev.verified_purchase) && (
                       <span className="inline-flex items-center gap-1 text-[10px] text-green-400 bg-green-950/40 border border-green-800/40 px-1.5 py-0.5 rounded">
                         <FiCheckCircle className="w-2.5 h-2.5" />
                         Verified
                       </span>
                     )}
                   </div>
-                  <span className="text-[11px] text-zinc-500">
-                    {rev.created_at ? new Date(rev.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Verified Patron'}
-                  </span>
                 </div>
               </div>
             ))}
@@ -344,7 +521,7 @@ export const Reviews = () => {
                       onChange={(e) => setFormProduct(e.target.value)}
                       className="w-full bg-[#1c1c1c] border border-luxury-border rounded-lg px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-luxury-gold"
                     >
-                      {FRAGRANCE_OPTIONS.filter(f => f.slug !== 'all').map((f) => (
+                      {fragranceOptions.map((f) => (
                         <option key={f.slug} value={f.slug} className="bg-zinc-900 text-white">
                           {f.name}
                         </option>

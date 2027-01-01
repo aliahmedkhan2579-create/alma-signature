@@ -9,6 +9,8 @@ export const WHATSAPP_DISPLAY_PHONE = '0336 3468045';
 export function buildWhatsAppUrl({
   cart = [],
   subtotal = 0,
+  discountAmount = 0,
+  bundleTier = '',
   deliveryFee = 0,
   grandTotal = 0,
   selectedCity = 'Karachi',
@@ -37,11 +39,14 @@ export function buildWhatsAppUrl({
     });
     lines.push('');
     lines.push(`Subtotal: Rs. ${Number(subtotal).toLocaleString()}`);
+    if (Number(discountAmount) > 0) {
+      lines.push(`${bundleTier || 'Bundle Discount'}: - Rs. ${Number(discountAmount).toLocaleString()}`);
+    }
     const cityLabel = checkoutInfo?.city || selectedCity || 'Karachi';
     const isKarachiCity = cityLabel.trim().toLowerCase() === 'karachi';
     const resolvedDelivery = isKarachiCity ? 'FREE (Karachi Express)' : `Rs. ${Number(deliveryFee || 250).toLocaleString()}`;
     lines.push(`Delivery (${cityLabel}): ${resolvedDelivery}`);
-    const computedTotal = Number(subtotal) + (isKarachiCity ? 0 : Number(deliveryFee || 250));
+    const computedTotal = Math.max(0, Number(subtotal) - Number(discountAmount || 0)) + (isKarachiCity ? 0 : Number(deliveryFee || 250));
     lines.push(`*Grand Total: Rs. ${(grandTotal || computedTotal).toLocaleString()}*`);
     lines.push('');
   } else if (activeProductInfo?.product) {

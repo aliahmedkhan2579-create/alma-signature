@@ -37,8 +37,9 @@ class Order {
             $deliveryFee = (float)$otherSetting;
         }
         
-        // 3. Compute Subtotal securely from Database
+        // 3. Compute Subtotal securely from Database & Eligible Bundle Quantity
         $subtotal = 0.00;
+        $totalEligibleQty = 0;
         $validatedItems = [];
         
         foreach ($cartItems as $item) {
@@ -60,6 +61,7 @@ class Order {
             $itemPrice = (float)$prod['price'];
             $lineSubtotal = $itemPrice * $qty;
             $subtotal += $lineSubtotal;
+            $totalEligibleQty += $qty;
             
             $validatedItems[] = [
                 'product_id' => $prod['id'],
@@ -69,13 +71,27 @@ class Order {
                 'subtotal' => $lineSubtotal
             ];
         }
-        
-        $totalAmount = $subtotal + $deliveryFee;
+
+        // Server-side Bundle Offer calculation (max 1 bundle discount per order, never stackable)
+        $discountAmount = 0.00;
+        $bundleTier = null;
+        if ($totalEligibleQty >= 3) {
+            $discountAmount = min(700.00, $subtotal);
+            $bundleTier = '3-Perfume Bundle (Rs. 700 Off)';
+        } elseif ($totalEligibleQty === 2) {
+            $discountAmount = min(400.00, $subtotal);
+            $bundleTier = '2-Perfume Bundle (Rs. 400 Off)';
+        }
+
+        $discountedSubtotal = max(0.00, $subtotal - $discountAmount);
+        $totalAmount = $discountedSubtotal + $deliveryFee;
         $orderNumber = 'ALMA-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -5));
         $paymentMethod = in_array($orderData['payment_method'] ?? 'cod', ['cod', 'bank_transfer']) ? $orderData['payment_method'] : 'cod';
         $userId = !empty($orderData['user_id']) ? (int)$orderData['user_id'] : null;
         $bankRef = !empty($orderData['bank_payment_reference']) ? trim($orderData['bank_payment_reference']) : null;
-        $notes = !empty($orderData['notes']) ? trim($orderData['notes']) : null;
+        $userNotes = !empty($orderData['notes']) ? trim($orderData['notes']) : '';
+        $bundleNote = $discountAmount > 0 ? "Bundle Applied: {$bundleTier} (-Rs. " . number_format($discountAmount, 0) . ")" : '';
+        $notes = trim(implode(' | ', array_filter([$userNotes, $bundleNote]))) ?: null;
         
         // Begin Transaction
         $db->beginTransaction();

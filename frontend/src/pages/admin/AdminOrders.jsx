@@ -189,6 +189,11 @@ export default function AdminOrders() {
                 <div className="p-3 bg-luxury-black/50 rounded border border-luxury-border/50 text-right">
                   <span className="text-luxury-gold font-semibold uppercase block mb-1 text-left">Financial Breakdown</span>
                   <p className="text-luxury-subtext">Subtotal: Rs. {Number(order.subtotal).toLocaleString()}</p>
+                  {Number(order.discount_amount || 0) > 0 && (
+                    <p className="text-emerald-400">
+                      Bundle Discount: - Rs. {Number(order.discount_amount).toLocaleString()}
+                    </p>
+                  )}
                   <p className="text-luxury-subtext">Delivery Fee: Rs. {Number(order.shipping_amount).toLocaleString()}</p>
                   <p className="text-base text-luxury-gold font-bold font-mono mt-1">
                     Total: Rs. {Number(order.total_amount).toLocaleString()}

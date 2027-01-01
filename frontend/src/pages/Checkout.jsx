@@ -14,7 +14,7 @@ const PAKISTANI_CITIES = [
 ];
 
 export const Checkout = () => {
-  const { cart, subtotal, deliveryFee, grandTotal, clearCart, selectedCity, setSelectedCity, isKarachi, setCheckoutInfo } = useCart();
+  const { cart, subtotal, discountAmount, bundleTier, bundleHint, deliveryFee, grandTotal, clearCart, selectedCity, setSelectedCity, isKarachi, setCheckoutInfo } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -166,6 +166,12 @@ export const Checkout = () => {
               <span>Subtotal:</span>
               <span>Rs. {Number(completedOrder.subtotal).toLocaleString()}</span>
             </div>
+            {Number(completedOrder.discount_amount || 0) > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.9rem', color: '#48bb78' }}>
+                <span>{completedOrder.bundle_tier || 'Bundle Discount'}:</span>
+                <span>- Rs. {Number(completedOrder.discount_amount).toLocaleString()}</span>
+              </div>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.9rem' }}>
               <span>Delivery Fee ({completedOrder.city}):</span>
               <span style={{ color: completedOrder.delivery_fee === 0 ? '#48bb78' : '#fff' }}>
@@ -456,6 +462,17 @@ export const Checkout = () => {
               <span style={{ color: 'var(--color-text-muted)' }}>Subtotal:</span>
               <span>Rs. {subtotal.toLocaleString()}</span>
             </div>
+            {discountAmount > 0 && (
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.4rem', fontSize: '0.9rem', color: '#48bb78' }}>
+                <span>{bundleTier || 'Bundle Discount'}:</span>
+                <span style={{ fontWeight: 600 }}>- Rs. {discountAmount.toLocaleString()}</span>
+              </div>
+            )}
+            {bundleHint && (
+              <p style={{ fontSize: '0.78rem', color: 'var(--color-gold)', marginBottom: '0.5rem' }}>
+                {bundleHint}
+              </p>
+            )}
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.6rem', fontSize: '0.9rem' }}>
               <span style={{ color: 'var(--color-text-muted)' }}>Delivery ({formData.city}):</span>
               <span style={{ color: isKarachi ? '#48bb78' : 'var(--color-gold)', fontWeight: 600 }}>
@@ -481,6 +498,8 @@ export const Checkout = () => {
             href={buildWhatsAppUrl({
               cart,
               subtotal,
+              discountAmount,
+              bundleTier,
               deliveryFee,
               grandTotal,
               selectedCity: formData.city || selectedCity,

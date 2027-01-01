@@ -21,6 +21,9 @@ export const CartDrawer = () => {
     updateQuantity,
     removeFromCart,
     subtotal,
+    discountAmount,
+    bundleTier,
+    bundleHint,
     deliveryFee,
     grandTotal,
     selectedCity,
@@ -216,12 +219,25 @@ export const CartDrawer = () => {
                   Rs. {subtotal.toLocaleString()}
                 </span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-emerald-400">
+                  <span>{bundleTier || 'Bundle Discount'}:</span>
+                  <span className="font-mono font-semibold">
+                    - Rs. {discountAmount.toLocaleString()}
+                  </span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-zinc-400">Delivery Fee:</span>
                 <span className={`font-semibold ${isKarachi ? 'text-emerald-400' : 'text-luxury-gold'}`}>
                   {deliveryFee === 0 ? 'FREE' : `Rs. ${deliveryFee}`}
                 </span>
               </div>
+              {bundleHint && (
+                <p className="text-[11px] text-luxury-gold/90 pt-1">
+                  {bundleHint}
+                </p>
+              )}
             </div>
 
             <div className="flex justify-between pt-3 border-t border-luxury-border text-base font-bold">
@@ -244,6 +260,8 @@ export const CartDrawer = () => {
                 href={buildWhatsAppUrl({
                   cart,
                   subtotal,
+                  discountAmount,
+                  bundleTier,
                   deliveryFee,
                   grandTotal,
                   selectedCity,
