@@ -9,6 +9,7 @@ import Home from './pages/Home';
 
 // Lazy-loaded Storefront Pages (downloaded only when visited)
 const Shop = lazy(() => import('./pages/Shop'));
+const BestSelling = lazy(() => import('./pages/BestSelling'));
 const PremiumCollection = lazy(() => import('./pages/PremiumCollection'));
 const ClassicCollection = lazy(() => import('./pages/ClassicCollection'));
 const ImpressionCollection = lazy(() => import('./pages/ImpressionCollection'));
@@ -60,6 +61,8 @@ export default function App() {
               <Route element={<CustomerLayout />}>
                 <Route path="/" element={<Home />} />
                 <Route path="/shop" element={<Shop />} />
+                <Route path="/alma-perfumes-collection" element={<Shop />} />
+                <Route path="/best-selling" element={<BestSelling />} />
 
                 {/* Collections & Aliases */}
                 <Route path="/collection/premium" element={<PremiumCollection />} />

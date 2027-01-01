@@ -94,14 +94,15 @@ export const Navbar = () => {
 
   const navLinks = [
     { label: 'Home', path: '/' },
-    { label: 'Shop', path: '/shop' },
+    { label: 'Best-Selling Perfumes', path: '/best-selling' },
     { label: 'Premium Perfumes', path: '/collection/premium', highlight: true },
     { label: 'Classic Impressions', path: '/collection/classic' },
     {
-      label: 'Collections',
-      path: '/collections',
+      label: 'Alma Perfumes Collection',
+      path: '/shop',
       dropdown: [
-        { label: 'All Portfolios', desc: 'Complete Maison Overview', path: '/collections' },
+        { label: 'All 36 Fragrances', desc: '9 Original + 27 Impressions', path: '/shop' },
+        { label: 'Signature Tiers (9)', desc: 'Original Alma Signature Extraits', path: '/collections' },
         { label: 'Premium Perfumes', desc: 'Haute Parfumerie Reserve', path: '/collection/premium' },
         { label: 'Classic Impressions', desc: 'Refined Daily Signatures', path: '/collection/classic' },
         { label: 'Signature Impressions', desc: 'Men · Unisex · Female', path: '/collection/impressions' },
@@ -149,10 +150,12 @@ export const Navbar = () => {
         </div>
 
         {/* Desktop Navigation Links with Animated Active Gold Indicator & Dropdown */}
-        <nav className="hidden lg:flex items-center justify-center gap-2.5 xl:gap-5 min-w-0" aria-label="Main Navigation">
+        <nav className="hidden lg:flex items-center justify-center gap-2 xl:gap-3.5 2xl:gap-4 min-w-0" aria-label="Main Navigation">
           {navLinks.map((link) => {
             if (link.dropdown) {
               const isDropdownActive =
+                pathname === '/shop' ||
+                pathname === '/alma-perfumes-collection' ||
                 pathname === '/collections' ||
                 pathname.startsWith('/collection/');
 
@@ -166,9 +169,9 @@ export const Navbar = () => {
                   <div className="flex items-center gap-1">
                     <NavLink
                       to={link.path}
-                      data-active={isDropdownActive || pathname === link.path ? 'true' : 'false'}
+                      data-active={isDropdownActive ? 'true' : 'false'}
                       className={({ isActive }) =>
-                        `nav-link-underline text-[10px] xl:text-[11px] uppercase tracking-[0.03em] xl:tracking-[0.08em] whitespace-nowrap font-medium transition-colors duration-200 hover:text-luxury-gold py-1.5 flex items-center gap-1 ${
+                        `nav-link-underline text-[9.5px] xl:text-[10.5px] uppercase tracking-[0.02em] xl:tracking-[0.05em] whitespace-nowrap font-medium transition-colors duration-200 hover:text-luxury-gold py-1.5 flex items-center gap-1 ${
                           isActive || isDropdownActive ? 'text-luxury-gold font-semibold' : 'text-zinc-300'
                         }`
                       }
@@ -218,7 +221,7 @@ export const Navbar = () => {
                 to={link.path}
                 data-active={pathname === link.path ? 'true' : 'false'}
                 className={({ isActive }) =>
-                  `nav-link-underline text-[10px] xl:text-[11px] uppercase tracking-[0.03em] xl:tracking-[0.08em] whitespace-nowrap font-medium transition-colors duration-200 hover:text-luxury-gold py-1.5 ${
+                  `nav-link-underline text-[9.5px] xl:text-[10.5px] uppercase tracking-[0.02em] xl:tracking-[0.05em] whitespace-nowrap font-medium transition-colors duration-200 hover:text-luxury-gold py-1.5 ${
                     isActive
                       ? 'text-luxury-gold font-semibold'
                       : link.highlight
@@ -379,8 +382,12 @@ export const Navbar = () => {
                   key={link.path}
                   to={link.path}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`block text-sm uppercase tracking-wider py-2.5 border-b border-luxury-border/40 transition-colors duration-200 ${
-                    link.highlight ? 'text-luxury-gold font-semibold' : 'text-zinc-200 hover:text-luxury-gold'
+                  className={`block text-[13px] sm:text-sm uppercase tracking-[0.06em] py-2.5 border-b border-luxury-border/40 transition-colors duration-200 whitespace-nowrap ${
+                    pathname === link.path || (link.highlight && link.path === pathname)
+                      ? 'text-luxury-gold font-semibold'
+                      : link.highlight
+                      ? 'text-luxury-gold font-semibold'
+                      : 'text-zinc-200 hover:text-luxury-gold'
                   }`}
                 >
                   {link.label}
