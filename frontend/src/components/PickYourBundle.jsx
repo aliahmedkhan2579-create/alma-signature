@@ -316,7 +316,7 @@ export const PickYourBundle = ({ initialProducts = null, embedded = true }) => {
 
                       <div className="p-3 space-y-2.5 flex-1 flex flex-col justify-between bg-[#0f0f0f] border-t border-luxury-border/50">
                         <div>
-                          <h3 className="font-serif text-xs sm:text-sm text-white line-clamp-1">
+                          <h3 className="font-serif text-xs sm:text-sm text-white leading-snug">
                             {product.title || product.name}
                           </h3>
                           <span className="font-mono text-xs sm:text-sm font-bold text-luxury-gold block mt-0.5">
@@ -414,7 +414,7 @@ export const PickYourBundle = ({ initialProducts = null, embedded = true }) => {
                         className="w-10 h-10 object-contain rounded bg-black flex-shrink-0"
                       />
                       <div className="min-w-0">
-                        <span className="text-xs font-serif text-white block truncate">
+                        <span className="text-xs font-serif text-white block leading-snug">
                           {entry.product.title || entry.product.name}
                         </span>
                         <span className="text-[11px] font-mono text-luxury-gold">

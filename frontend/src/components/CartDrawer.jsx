@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
 import { resolveProductMedia } from '../utils/productAssets';
+import { formatProductDisplayName } from '../utils/productDisplayName';
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad',
@@ -140,9 +141,9 @@ export const CartDrawer = () => {
                       to={`/product/${item.slug}`}
                       onClick={() => setIsCartOpen(false)}
                       tabIndex={isCartOpen ? 0 : -1}
-                      className="text-sm font-medium text-white hover:text-luxury-gold truncate transition-colors duration-200"
+                      className="text-sm font-medium text-white hover:text-luxury-gold leading-snug transition-colors duration-200"
                     >
-                      {item.title}
+                      {formatProductDisplayName(item.title || item.name)}
                     </Link>
                     <button
                       type="button"

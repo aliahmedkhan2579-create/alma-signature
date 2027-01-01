@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { FiTrash2, FiPlus, FiMinus, FiShoppingBag, FiTruck, FiArrowRight } from 'react-icons/fi';
 import { resolveProductMedia } from '../utils/productAssets';
+import { formatProductDisplayName } from '../utils/productDisplayName';
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
@@ -113,7 +114,7 @@ export const Cart = () => {
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <h4 style={{ fontSize: '1.1rem', marginBottom: '0.2rem' }}>
-                      <Link to={`/product/${item.slug}`} style={{ color: '#fff' }}>{item.title}</Link>
+                      <Link to={`/product/${item.slug}`} style={{ color: '#fff' }}>{formatProductDisplayName(item.title || item.name)}</Link>
                     </h4>
                     <button
                       onClick={() => removeFromCart(item.id)}

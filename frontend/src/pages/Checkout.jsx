@@ -6,6 +6,7 @@ import { api } from '../services/api';
 import { FiCheckCircle, FiAlertCircle, FiTruck, FiShield, FiLock, FiPrinter, FiHome } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { buildWhatsAppUrl } from '../utils/whatsapp';
+import { formatProductDisplayName } from '../utils/productDisplayName';
 
 const PAKISTANI_CITIES = [
   'Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Faisalabad', 
@@ -451,7 +452,7 @@ export const Checkout = () => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.5rem', maxHeight: '200px', overflowY: 'auto' }}>
             {cart.map((item) => (
               <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                <span>{item.quantity}x {item.title}</span>
+                <span>{item.quantity}x {formatProductDisplayName(item.title || item.name)}</span>
                 <span style={{ color: 'var(--color-gold)' }}>Rs. {(item.price * item.quantity).toLocaleString()}</span>
               </div>
             ))}

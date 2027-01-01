@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { calculateBundlePricing, resolveUnitPrice } from '../utils/bundlePricing';
+import { formatProductDisplayName } from '../utils/productDisplayName';
 
 const CartContext = createContext();
 
@@ -7,7 +8,14 @@ export const CartProvider = ({ children }) => {
   const [cart, setCart] = useState(() => {
     try {
       const saved = localStorage.getItem('alma_cart');
-      return saved ? JSON.parse(saved) : [];
+      if (!saved) return [];
+      const parsed = JSON.parse(saved);
+      return Array.isArray(parsed)
+        ? parsed.map((item) => ({
+            ...item,
+            title: formatProductDisplayName(item.title || item.name || '')
+          }))
+        : [];
     } catch {
       return [];
     }
@@ -44,7 +52,7 @@ export const CartProvider = ({ children }) => {
           ...prev,
           {
             id: product.id,
-            title: product.title || product.name,
+            title: formatProductDisplayName(product.title || product.name),
             slug: product.slug,
             price: unitPrice,
             regular_price: Number(product.regular_price || unitPrice),
@@ -75,7 +83,7 @@ export const CartProvider = ({ children }) => {
         } else {
           next.push({
             id: product.id,
-            title: product.title || product.name,
+            title: formatProductDisplayName(product.title || product.name),
             slug: product.slug,
             price: unitPrice,
             regular_price: Number(product.regular_price || unitPrice),

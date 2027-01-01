@@ -12,6 +12,7 @@ import {
 import { supabase, isSupabaseConfigured } from './supabaseClient';
 import { calculateBundlePricing, resolveUnitPrice } from '../utils/bundlePricing';
 import { reviewMatchesProductSlug } from '../utils/reviewCatalog';
+import { formatProductDisplayName, normalizeProductDisplay } from '../utils/productDisplayName';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 
@@ -66,7 +67,7 @@ const normalizeOrderItem = (item) => {
   return {
     ...item,
     product_id: item.product_id || item.id || null,
-    product_name: item.product_name || item.title || item.name || 'Alma Signature Fragrance',
+    product_name: formatProductDisplayName(item.product_name || item.title || item.name || 'Alma Signature Fragrance'),
     sku: item.sku || (item.slug ? String(item.slug).toUpperCase() : 'ALMA-50ML'),
     quantity: qty,
     price: unitPrice,
@@ -229,7 +230,7 @@ export const api = {
         }
         const { data, error } = await query;
         if (!error && Array.isArray(data) && data.length > 0) {
-          let list = data;
+          let list = data.map(normalizeProductDisplay);
           if (params.category && params.category !== 'all') {
             list = list.filter((p) => matchesProductCategory(p, params.category));
           }
@@ -241,7 +242,9 @@ export const api = {
               return title.includes(q) || desc.includes(q);
             });
           }
-          if (!params.sort) {
+          if (params.sort === 'name_asc') {
+            list.sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || ''));
+          } else if (!params.sort) {
             list = sortCatalogOriginalsFirst(list);
           }
           return { success: true, message: 'Products retrieved from Supabase', data: list };
@@ -257,10 +260,10 @@ export const api = {
     if (params.sort) query.append('sort', params.sort);
     const queryString = query.toString() ? `?${query.toString()}` : '';
 
-    return safeRequest(`/products${queryString}`, {}, () => {
+    const res = await safeRequest(`/products${queryString}`, {}, () => {
       // Offline fallback: Use the official verified master catalog
       // This ensures all visitors and sessions see the exact same catalog
-      let list = [...INITIAL_PRODUCTS];
+      let list = INITIAL_PRODUCTS.map(normalizeProductDisplay);
 
       // Category filter
       if (params.category && params.category !== 'all') {
@@ -294,6 +297,10 @@ export const api = {
         data: list
       };
     });
+    if (res?.success && Array.isArray(res.data)) {
+      return { ...res, data: res.data.map(normalizeProductDisplay) };
+    }
+    return res;
   },
 
   async getProduct(slugOrId) {
@@ -319,8 +326,8 @@ export const api = {
             success: true,
             message: 'Product retrieved from Supabase',
             data: {
-              ...prod,
-              related_products: relatedData || []
+              ...normalizeProductDisplay(prod),
+              related_products: (relatedData || []).map(normalizeProductDisplay)
             }
           };
         }
@@ -329,8 +336,8 @@ export const api = {
       }
     }
 
-    return safeRequest(`/products/${slugOrId}`, {}, () => {
-      const list = [...INITIAL_PRODUCTS];
+    const res = await safeRequest(`/products/${slugOrId}`, {}, () => {
+      const list = INITIAL_PRODUCTS.map(normalizeProductDisplay);
       const isId = !isNaN(slugOrId);
       const cleanSlug = String(slugOrId).toLowerCase().trim();
       const prod = list.find(p => {
@@ -359,6 +366,18 @@ export const api = {
         }
       };
     });
+    if (res?.success && res.data) {
+      return {
+        ...res,
+        data: {
+          ...normalizeProductDisplay(res.data),
+          related_products: Array.isArray(res.data.related_products)
+            ? res.data.related_products.map(normalizeProductDisplay)
+            : []
+        }
+      };
+    }
+    return res;
   },
 
   async placeOrder(orderData, items) {

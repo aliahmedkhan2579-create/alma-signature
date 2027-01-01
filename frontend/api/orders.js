@@ -1,4 +1,5 @@
 import { calculateBundlePricing, resolveUnitPrice } from '../src/utils/bundlePricing.js';
+import { formatProductDisplayName } from '../src/utils/productDisplayName.js';
 
 const DEFAULT_SUPABASE_URL = 'https://tppchkokrxwydxgpsxqd.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwcGNoa29rcnh3eWR4Z3BzeHFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU5NzIzODAsImV4cCI6MjExMTU0ODM4MH0.j-ZWWBrV-9aueLx9TyEQuSGF0aii9lMb0TJXj_xannk';
@@ -118,7 +119,7 @@ export default async function handler(req, res) {
     const verifiedList = Array.from(mergedByProductId.values());
     const normalizedItems = verifiedList.map((entry) => ({
       product_id: entry.id,
-      product_name: entry.title || entry.name,
+      product_name: formatProductDisplayName(entry.title || entry.name),
       slug: entry.slug,
       sku: entry.sku || (entry.slug ? String(entry.slug).toUpperCase() : 'ALMA-50ML'),
       concentration: entry.concentration || 'Extrait de Parfum',

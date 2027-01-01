@@ -1,5 +1,6 @@
 export const WHATSAPP_NUMBER = '923363468045';
 export const WHATSAPP_DISPLAY_PHONE = '0336 3468045';
+import { formatProductDisplayName } from './productDisplayName';
 
 /**
  * Builds a pre-filled WhatsApp URL (wa.me) that automatically transfers
@@ -34,7 +35,7 @@ export function buildWhatsAppUrl({
         .filter(Boolean)
         .join(' · ');
       lines.push(
-        `${idx + 1}. *${item.title}* (${spec})\n   Qty: ${qty} × Rs. ${unitPrice.toLocaleString()} = *Rs. ${lineTotal.toLocaleString()}*`
+        `${idx + 1}. *${formatProductDisplayName(item.title || item.name)}* (${spec})\n   Qty: ${qty} × Rs. ${unitPrice.toLocaleString()} = *Rs. ${lineTotal.toLocaleString()}*`
       );
     });
     lines.push('');
@@ -62,7 +63,7 @@ export function buildWhatsAppUrl({
     const isKarachiCity = (selectedCity || 'Karachi').trim().toLowerCase() === 'karachi';
 
     lines.push('*Perfume Inquiry / Order Request:*');
-    lines.push(`• Fragrance: *${p.title || p.name}*`);
+    lines.push(`• Fragrance: *${formatProductDisplayName(p.title || p.name)}*`);
     lines.push(`• Concentration: ${p.concentration || 'Extrait de Parfum'} (${p.volume || '50ml'})`);
     lines.push(`• Unit Price: Rs. ${activePrice.toLocaleString()}`);
     lines.push(`• Quantity: ${qty}`);

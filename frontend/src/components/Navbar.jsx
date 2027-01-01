@@ -345,7 +345,7 @@ export const Navbar = () => {
                           className="w-9 h-9 object-contain rounded bg-black flex-shrink-0"
                         />
                         <div className="min-w-0">
-                          <span className="text-xs font-serif text-white group-hover:text-luxury-gold block truncate">
+                          <span className="text-xs font-serif text-white group-hover:text-luxury-gold block leading-snug">
                             {item.title || item.name}
                           </span>
                           <span className="text-[10px] text-zinc-500 font-mono">

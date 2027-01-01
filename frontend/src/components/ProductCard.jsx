@@ -79,7 +79,7 @@ export const ProductCard = ({ product }) => {
       {/* Product Details Section (steady typography & pricing) */}
       <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-4 bg-gradient-to-b from-[#0e0e0e] to-[#080808] border-t border-luxury-border/60 relative z-20">
         <div className="space-y-1.5">
-          <h3 className="font-serif text-base sm:text-lg text-white font-normal line-clamp-1">
+          <h3 className="font-serif text-base sm:text-lg text-white font-normal leading-snug">
             <Link to={`/product/${product.slug}`} className="hover:text-luxury-gold-light transition-colors duration-200">
               {product.title || product.name}
             </Link>
