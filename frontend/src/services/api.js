@@ -100,6 +100,25 @@ const normalizeOrder = (order) => {
   };
 };
 
+const isImpressionProduct = (product) => {
+  const slugs = (product?.category_slugs || []).map((s) => String(s).toLowerCase().trim());
+  const names = (product?.categories || []).map((n) => String(n).toLowerCase().trim());
+  return (
+    slugs.includes('impression') ||
+    slugs.includes('impressions') ||
+    names.includes('impression') ||
+    names.includes('impressions')
+  );
+};
+
+const sortCatalogOriginalsFirst = (list = []) =>
+  [...list].sort((a, b) => {
+    const aImp = isImpressionProduct(a) ? 1 : 0;
+    const bImp = isImpressionProduct(b) ? 1 : 0;
+    if (aImp !== bImp) return aImp - bImp;
+    return Number(a.id || 0) - Number(b.id || 0);
+  });
+
 const matchesProductCategory = (product, rawCategory) => {
   if (!rawCategory || rawCategory === 'all') return true;
   const target = String(rawCategory).toLowerCase().trim();
@@ -222,6 +241,9 @@ export const api = {
               return title.includes(q) || desc.includes(q);
             });
           }
+          if (!params.sort) {
+            list = sortCatalogOriginalsFirst(list);
+          }
           return { success: true, message: 'Products retrieved from Supabase', data: list };
         }
       } catch (e) {
@@ -262,6 +284,8 @@ export const api = {
         list.sort((a, b) => Number(b.price) - Number(a.price));
       } else if (params.sort === 'name_asc') {
         list.sort((a, b) => (a.title || a.name || '').localeCompare(b.title || b.name || ''));
+      } else {
+        list = sortCatalogOriginalsFirst(list);
       }
 
       return {

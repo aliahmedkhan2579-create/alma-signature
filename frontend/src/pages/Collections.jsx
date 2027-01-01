@@ -1,6 +1,9 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { FiArrowRight, FiAward, FiFeather, FiStar, FiCheckCircle } from 'react-icons/fi';
+import { api } from '../services/api';
+import { ProductCard } from '../components/ProductCard';
+import { ProductCardSkeleton } from '../components/MotionPrimitives';
 
 // Assets
 import masterLogo from '../assets/alma-master-logo-tight.webp';
@@ -46,7 +49,47 @@ const FlaconShowcaseCard = ({ img, alt, tierTitle, fragrances, isPremium = true 
   </div>
 );
 
+const isOriginalSignatureProduct = (product) => {
+  const tokens = [
+    ...(product?.category_slugs || []),
+    ...(product?.categories || [])
+  ].map((c) => String(c).toLowerCase().trim());
+  return !tokens.includes('impression') && !tokens.includes('impressions');
+};
+
 export const Collections = () => {
+  const [signatureProducts, setSignatureProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTier, setActiveTier] = useState('all');
+
+  useEffect(() => {
+    let mounted = true;
+    api.getProducts()
+      .then((res) => {
+        if (mounted && res?.success && Array.isArray(res.data)) {
+          setSignatureProducts(res.data.filter(isOriginalSignatureProduct));
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const displayedSignatureProducts = useMemo(() => {
+    if (activeTier === 'all') return signatureProducts;
+    return signatureProducts.filter((p) => {
+      const tokens = [
+        ...(p.category_slugs || []),
+        ...(p.categories || [])
+      ].map((c) => String(c).toLowerCase().trim());
+      return tokens.includes(activeTier);
+    });
+  }, [signatureProducts, activeTier]);
+
   const premiumPerfumes = [
     { name: 'Executive', img: executiveWebp, tag: 'Signature Extrait' },
     { name: 'Royal Vale', img: royalValeWebp, tag: 'Aristocratic Blend' },
@@ -92,6 +135,57 @@ export const Collections = () => {
         </section>
 
         <div className="h-px bg-gradient-to-r from-transparent via-luxury-gold/40 to-transparent max-w-lg mx-auto" aria-hidden="true" />
+
+        {/* 1.5 Signature Tiers Product Grid (Strictly the 9 Original Alma Signature Creations) */}
+        <section aria-labelledby="signature-tiers-grid-heading" className="space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-luxury-border/70 pb-5">
+            <div className="space-y-1.5">
+              <span className="text-[11px] uppercase tracking-[0.22em] text-luxury-gold font-semibold block">
+                Signature Tiers Collection
+              </span>
+              <h2 id="signature-tiers-grid-heading" className="font-serif text-2xl sm:text-3xl text-white font-normal">
+                Original Alma Signature Extraits
+              </h2>
+              <p className="text-xs sm:text-sm text-zinc-400">
+                Showing {displayedSignatureProducts.length} original Extrait de Parfum {displayedSignatureProducts.length === 1 ? 'creation' : 'creations'} across our Premium and Classic tiers.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                { slug: 'all', label: `All Signature (${signatureProducts.length})` },
+                { slug: 'premium', label: 'Premium Perfumes (5)' },
+                { slug: 'classic', label: 'Classic Impressions (4)' }
+              ].map((tab) => {
+                const isActive = activeTier === tab.slug;
+                return (
+                  <button
+                    key={tab.slug}
+                    type="button"
+                    onClick={() => setActiveTier(tab.slug)}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider border transition-colors duration-200 ${
+                      isActive
+                        ? 'bg-luxury-gold text-luxury-black border-luxury-gold'
+                        : 'bg-[#171717] text-zinc-300 border-luxury-border hover:border-luxury-gold/60 hover:text-white'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {loading ? (
+            <ProductCardSkeleton count={3} gridClassName="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" />
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {displayedSignatureProducts.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* 2. Dual Distinct Collection Showcases */}
         <div className="space-y-16 lg:space-y-24">
